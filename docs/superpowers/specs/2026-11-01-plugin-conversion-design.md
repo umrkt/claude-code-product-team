@@ -142,6 +142,35 @@ dropped regardless, because it would also block project specialists. The
 allowed agents (the three workers plus listed specialists) are stated in the
 PO's instructions instead.
 
+### Spike results (2026-11-01, Claude Code 2.1.316)
+
+Spike plugin `spike` (agents `po`, `worker` with `isolation: worktree` and
+`skills: [rules]`; skill `rules`; root `settings.json`) loaded with
+`claude -p --plugin-dir <spike> --permission-mode bypassPermissions` in a
+temp git repo whose `CLAUDE.md` holds `CLAUDE-OK`.
+
+1. `Agent(...)` restriction: NOT TESTED (moot, the restriction is dropped).
+2. Plugin `settings.json` `agent`: PASS for both forms. `{"agent":"po"}` and
+   `{"agent":"spike:po"}` each made PO the main thread (reply began with the
+   PO's "AS-PO" line, system prompt "You are PO."; control run without
+   `settings.json`: "No"). Decision: use bare `"agent": "po"` in
+   `settings.json` (`product-team:po` would also work).
+3. `skills:` preload: SPLIT.
+   - Subagent (worker): PASS. Worker reported `RULES-OK` from the
+     preloaded `spike:rules` skill without reading any file.
+   - Main-thread PO: FAIL. With `agent: po` and `skills: [rules]`, PO answered
+     "NONE ... `spike:rules` is listed as available, but I haven't loaded it".
+   Decision: workers get the shared rules via `skills: [team-rules]`; the PO's
+   body must start with "first step: invoke the `team-rules` skill" (the
+   documented fallback, PO only).
+4. `isolation: worktree` for a plugin subagent dispatched by a plugin
+   main-thread agent: PASS. Worker `pwd` = `.../repo/.claude/worktrees/agent-af6d89481802b57e3`
+   (three runs, always under `.claude/worktrees/`).
+5. Subagents load project `CLAUDE.md`: PASS. Worker reported `CLAUDE-OK`
+   "already in my context", no file read. Decision: no "read `AGENTS.md`
+   first" line needed in agent bodies (only `CLAUDE.md` was tested, not
+   `AGENTS.md`).
+
 ## Architecture
 
 ### Plugin-owned vs project-owned
