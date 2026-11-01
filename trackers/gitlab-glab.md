@@ -30,6 +30,12 @@ setup:            glab label create -R <Project> --name '<label>' --color '#<hex
 protection-check: glab api projects/<url-encoded Project>/protected_branches/<branch>
 ```
 
+`list-open`: `--order created_at --sort asc` prints the oldest issue first,
+but still sort the result by `iid` ascending before picking anything (an
+imported or moved issue can have an older creation date than its IID
+suggests). Results come 100 per page: if exactly 100 come back, run it again
+with `--page 2` and so on until a page has fewer than 100.
+
 `read`: comments come 100 per page; if the issue has more, run it again
 with `--page 2` and so on, so you see every comment.
 
@@ -79,7 +85,7 @@ read its comments and keep the one that matches the last recorded step.
 
 ## Ordering
 
-Board order is issue IID, ascending. The PO creates issues in priority
+Board order is issue IID, ascending (sort `list-open` by `iid` first). The PO creates issues in priority
 order, so the oldest open issue comes first. To reprioritise, the PO says so
 in a `[PO]` comment and records it in `docs/product/DECISIONS.md`.
 

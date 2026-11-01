@@ -21,6 +21,12 @@ setup:            gh label create '<label>' --repo <Repo> --color <hex> --descri
 protection-check: gh api repos/<Repo>/branches/<branch>/protection
 ```
 
+`list-open`: `gh` prints the newest issue first. Sort the result by
+`number` ascending yourself before picking anything (see "Ordering"). If
+exactly 200 issues come back, the oldest may be cut off: run it again with
+`--limit 1000`. (`--search 'sort:created-asc'` is not used: search results
+can miss issues created seconds ago.)
+
 `move`: `read` the issue first to see its current status label. Leave out
 `--remove-label` when it has none (`To Do`) and `--add-label` when the
 target has none (`To Do`, `Done`). Moving to `Done` removes the status label;
@@ -66,7 +72,8 @@ read its comments and keep the one that matches the last recorded step.
 
 ## Ordering
 
-Board order is issue number, ascending. The PO creates issues in priority
+Board order is issue number, ascending (not the order `list-open`
+prints; sort it first). The PO creates issues in priority
 order, so the oldest open issue comes first. To reprioritise, the PO says so
 in a `[PO]` comment and records it in `docs/product/DECISIONS.md`.
 
