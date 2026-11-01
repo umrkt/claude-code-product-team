@@ -86,7 +86,7 @@ is work on the task: it counts for the file-overlap rule.
    review": a `PASS` comment with no `Criteria changed:` after it).
 1. tracker: move the task from `To Do` to `In Development`. Dispatch
    `developer` with a new-task brief (or a plan brief if risky): task key,
-   summary, acceptance criteria.
+   branch key (per the adapter's Key form), summary, acceptance criteria.
 2. Developer `BLOCKED` → leave the status, tracker: comment with the
    blocker, and stop for this task (report it). Developer `DONE` → move to
    `Review` and dispatch `reviewer` with key, criteria, branch, worktree.

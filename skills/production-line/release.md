@@ -3,10 +3,12 @@
 One task at a time, from the main checkout (not a worktree), which stays on
 the default branch from `AGENTS.md` (`<default>` below). `<KEY>` is the task
 key in the tracker's form: `ACME-12` for Jira, `#12` for GitHub and GitLab.
+`<branch-key>` is the branch key per the adapter's Key form (`ACME-12`,
+`12`).
 
 0. `git status --porcelain` must be empty; otherwise stop and report.
 1. `git fetch origin`, then `git pull --ff-only`.
-2. `git merge --no-ff feature/<KEY>-<slug> -m "<KEY>: <summary>"`
+2. `git merge --no-ff feature/<branch-key>-<slug> -m "<KEY>: <summary>"`
    - Conflict → `git merge --abort`, tracker: move the task to
      `In Development`, send the `developer` a fix brief to rebase on the
      default branch (`run-task.md`, "Sending work back"), then `Review` and
@@ -23,7 +25,7 @@ key in the tracker's form: `ACME-12` for Jira, `#12` for GitHub and GitLab.
    `docs/product/DECISIONS.md` on `<default>`.
 6. Clean up: `git worktree remove <worktree>` (if locked,
    `git worktree unlock <worktree>` first; never `--force`) and
-   `git branch -d feature/<KEY>-<slug>`. Also delete this task's leftover
+   `git branch -d feature/<branch-key>-<slug>`. Also delete this task's leftover
    automatic branches: `git branch --list 'worktree-agent-*'`, then
    `git branch -d <name>` for each one whose agent worked on this task (the
    names match the worktree paths in the hand-backs). `-d` refuses unmerged

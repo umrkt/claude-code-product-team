@@ -13,12 +13,13 @@ Every dispatch starts you in a fresh worktree branched from the default
 branch (named in `AGENTS.md`); your working directory is that worktree. Run
 all commands there; never `cd` elsewhere and never touch another worktree.
 
-The PO gives you a brief: task key, summary, acceptance criteria, and, for a
-fix or continue brief, the existing branch name.
+The PO gives you a brief: task key, branch key, summary, acceptance
+criteria, and, for a fix or continue brief, the existing branch name.
 
 ## New task
 
-1. Rename your branch: `git branch -m feature/<KEY>-<short-slug>` (lowercase,
+1. Rename your branch: `git branch -m feature/<branch-key>-<short-slug>`
+   (branch key from the brief, e.g. `12` or `ACME-12`; slug lowercase,
    hyphens).
 2. Follow `superpowers:test-driven-development`: write the failing test, watch
    it fail, make it pass.

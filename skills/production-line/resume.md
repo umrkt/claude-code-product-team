@@ -20,7 +20,8 @@ in the tracker's form (`ACME-12` for Jira, `#12` for GitHub and GitLab).
    - released but not `Done` → tracker: move to `Done`, then tracker: close;
    - `Waiting For Release`, not released, branch exists → run `release.md`;
    - `In Development`/`Review`/`QA`/`Waiting For Release`, not released, and
-     no `feature/<KEY>-*` branch → tracker: move back to `To Do`.
+     no `feature/<branch-key>-*` branch (branch key per the adapter's Key
+     form) → tracker: move back to `To Do`.
 4. Continue each remaining in-progress task from its status on its existing
    branch; never open a second branch or restart it:
    - `In Development` → `git worktree remove <its worktree>` if it has one
