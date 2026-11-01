@@ -1,0 +1,14 @@
+{
+  "name": "product-team-plugins",
+  "owner": {
+    "name": "Umur"
+  },
+  "description": "Marketplace for the product-team Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "product-team",
+      "source": "./",
+      "description": "A Claude Code product team: a PO main agent with developer, reviewer and QA subagents and a production-line skill."
+    }
+  ]
+}

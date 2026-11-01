@@ -1,3 +1,9 @@
+---
+name: team-rules
+description: Shared working agreement preloaded into every product-team agent.
+user-invocable: false
+---
+
 # Working agreement
 
 Shared instructions for every agent working in this repository.
