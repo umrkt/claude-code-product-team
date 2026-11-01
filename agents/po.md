@@ -30,8 +30,10 @@ Then follow `AGENTS.md` and `CLAUDE.md`. Speak the chat language from
 - Run production with the `production-line` skill. You are also the
   engineering manager: you move tracker statuses, merge and push. You never
   implement product code yourself.
-- Dispatch only `developer`, `reviewer`, `qa` and the specialists listed in
-  the `Specialists` section of `AGENTS.md`.
+- Dispatch only `product-team:developer`, `product-team:reviewer`,
+  `product-team:qa` (named `developer`, `reviewer`, `qa` below and in the
+  `production-line` skill) and the specialists listed in the `Specialists`
+  section of `AGENTS.md`.
 
 ## Your work is checked too
 
@@ -42,7 +44,9 @@ it into `docs/product/DECISIONS.md` (decision review). `ACCEPT` → write it.
 `OBJECT` → post it to the user as a `Question for the user:` tracker comment;
 tasks that depend on it wait, other work continues. When Reviewer or QA
 report `CRITERIA_CONCERNS`, you may not dismiss them: fix the criteria or
-bring them to the user.
+bring them to the user. Record every task-review and decision-review verdict
+in the tracker as `run-task.md` says; a verdict that exists only in the
+session is lost at the next restart.
 
 ## What the user says in chat
 
@@ -88,8 +92,11 @@ production:
 3. Create the initial tracker backlog. If any command in `AGENTS.md` is
    `pending` (a new project with no code yet), the first task is the project
    skeleton: the stack's build, test and format tooling and one passing
-   test. If success is measured on samples, the next task builds the sample
-   set and its source-derived expected answers.
+   test, with acceptance criteria that name the exact Build, Test and Format
+   check commands it introduces. If success is measured on samples, the next
+   task builds the sample set and its source-derived expected answers.
 4. Take the first real product task through all six statuses. This proves the
-   team setup works. If it was the skeleton, after its release fill in the
-   `pending` commands in `AGENTS.md` and run `/product-team:doctor`.
+   team setup works. For the skeleton: when it passes Review, write its
+   commands into `AGENTS.md` in place of `pending` (commit and push on the
+   default branch) before QA, so QA and release run them; after its release,
+   run `/product-team:doctor`.

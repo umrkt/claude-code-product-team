@@ -23,7 +23,9 @@ after it.
 1. **Data (PO, before the meeting).** Read the tracker and git, not
    memory. For each task in the batch: fix rounds, plan rounds, who found
    each defect (plan review, Review, QA, after release), what task review,
-   decision review and criteria concerns caught, worker durations over 45
+   decision review and criteria concerns caught (the `[Reviewer · task
+   review`, `[Reviewer · decision review]` and `Criteria changed:` comments,
+   and `(decision review: ...)` in `DECISIONS.md`), worker durations over 45
    minutes, permission prompts the user reported, tasks stopped for the
    user. Also: MVP bar status (`GOAL.md`) and sample scores before/after.
 2. **Questions.** The PO answers each question below from the data and

@@ -35,6 +35,9 @@ in the tracker's form (`ACME-12` for Jira, `#12` for GitHub and GitLab).
    (the tracker's "blocked by" marks) and whose likely files do not overlap
    any task in progress, plans included. If unsure about overlap, wait for
    the slot that frees it. Before picking, check whether a retro is due.
+   A `To Do` task without a passed task review in its comments
+   (`run-task.md`, "Task review") gets one first; one whose second round
+   failed waits for the user.
 6. Run each task with `run-task.md`; Developers run in the background,
    concurrently. Report to the user when nothing more can be started and
    the running work is finished or blocked, or on a stop rule in

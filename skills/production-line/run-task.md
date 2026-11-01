@@ -17,7 +17,7 @@ hand-off below).
 **Blind hand-off.** Reviewer and QA briefs contain only: task key,
 acceptance criteria, branch, worktree, commit, and shared team knowledge
 (user decisions, known environment limits, accepted PO decisions). QA briefs
-also name `${CLAUDE_PLUGIN_ROOT}/skills/production-line/qa-checks.md`. Never
+also name the `qa-checks.md` path given in `SKILL.md` ("Plugin files"). Never
 pass the Developer's SUMMARY or claims ("tests pass", "I fixed X") to
 Reviewer or QA; they find out for themselves. You may name areas to look
 at, as questions, not as claims.
@@ -27,23 +27,35 @@ or its criteria changed since its last task review, dispatch `reviewer` with
 a task-review brief: the task text, acceptance criteria, risky or not,
 likely files, `docs/product/GOAL.md` and `docs/product/DECISIONS.md`. Never
 your reasons for writing it (blind hand-off). Tasks created together go in
-one brief. `CHANGES_REQUESTED` → revise the task in the tracker and
-resubmit. After two failed rounds, tracker: comment `Question for the user:`
-with the findings, and leave the task in `To Do` for the user. Task-review
-rounds do not count as fix rounds.
+one brief. After every round, tracker: comment on each task
+`[Reviewer · task review n/2] PASS|CHANGES_REQUESTED — <its findings>`, so
+the verdict survives the session. `CHANGES_REQUESTED` → revise the task in
+the tracker, comment `Criteria changed: <what>`, and resubmit. After two
+failed rounds, tracker: comment `Question for the user:` with the findings,
+and leave the task in `To Do` for the user. Task-review rounds do not count
+as fix rounds. A task has passed task review when its latest
+`[Reviewer · task review` comment says `PASS` and no `Criteria changed:`
+comment comes after it.
 
 **Criteria concerns.** A `CRITERIA_CONCERNS` line other than "none" from
 Reviewer or QA may not be dismissed. Either fix the criteria (tracker:
-comment with the change, then a new task review, then re-dispatch the stage
-that raised it) or bring it to the user as a `Question for the user:`
-comment and stop this task. These rounds do not count as fix rounds.
+comment `Criteria changed: <what>`, then a new task review, then re-dispatch
+the stage that raised it) or bring it to the user as a `Question for the
+user:` comment and stop this task. These rounds do not count as fix rounds.
+Handle a concern before acting on the stage's verdict, whatever it is
+(`PASS`, `CHANGES_REQUESTED` or `FAIL`); while it is with the user, the task
+stays in its current status and nothing is dispatched for it.
 
 **Decisions.** Post the Developer's `DECISIONS` line (if not "none") as a
 tracker comment. A product or architecture decision you want in
 `docs/product/DECISIONS.md` (yours, or a Developer one you promote) first
 goes to `reviewer` as a decision-review brief: the decision,
-`docs/product/GOAL.md` and the previous decisions. `ACCEPT` → write it (one
-dated line, task key, why). `OBJECT` → tracker: comment
+`docs/product/GOAL.md` and the previous decisions. Record the verdict: on
+the task concerned, tracker: comment
+`[Reviewer · decision review] ACCEPT|OBJECT — <decision> — <findings>`; for a
+decision tied to no task, the `DECISIONS.md` line ends with
+`(decision review: ACCEPT)`. `ACCEPT` → write it (one dated line, task key,
+why). `OBJECT` → tracker: comment
 `Question for the user:` with the decision and the objection; tasks that
 depend on it wait, other work continues. Decisions the user made need no
 review.
@@ -70,7 +82,8 @@ dispatch the Developer with a continue brief that includes the approved
 plan. Mark the task risky in the tracker comment when you start it. A plan
 is work on the task: it counts for the file-overlap rule.
 
-0. The task has passed task review with its current criteria.
+0. The task has passed task review with its current criteria (see "Task
+   review": a `PASS` comment with no `Criteria changed:` after it).
 1. tracker: move the task from `To Do` to `In Development`. Dispatch
    `developer` with a new-task brief (or a plan brief if risky): task key,
    summary, acceptance criteria.
@@ -85,8 +98,6 @@ is work on the task: it counts for the file-overlap rule.
    provide it (e.g. a download or a fixture file QA cannot write itself), do
    and re-run QA; otherwise stop and report.
    QA `PASS` → move to `Waiting For Release` and continue with `release.md`.
-
-Handle `CRITERIA_CONCERNS` (above) before acting on a `PASS`.
 
 Count distinct approaches per problem across fix loops. After five without
 success, stop and report what was tried.

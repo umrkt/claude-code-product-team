@@ -12,6 +12,18 @@ Project facts (default branch, tracker, commands) come from the
 `product-team` block in `AGENTS.md`. "tracker: <operation>" below means: run
 that operation exactly as the tracker adapter file defines it.
 
+## Plugin files
+
+These paths are resolved here; pass them on as written, because the step
+files and workers cannot resolve them:
+
+- QA checks: `${CLAUDE_PLUGIN_ROOT}/skills/production-line/qa-checks.md`
+  (every QA brief names this path).
+- Built-in tracker adapters: `${CLAUDE_PLUGIN_ROOT}/trackers/<adapter>.md`.
+
+`developer`, `reviewer` and `qa` in these files are dispatched as
+`product-team:developer`, `product-team:reviewer` and `product-team:qa`.
+
 ## Flow
 
 | Status | Who works | Leaves when |
@@ -65,8 +77,7 @@ hand-backs. Post a `State:` comment on every task that is not `To Do` or
 ## Steps — read the file when you reach it
 
 1. The tracker adapter named in `AGENTS.md` (`Adapter:`): for a built-in one
-   `${CLAUDE_PLUGIN_ROOT}/trackers/<adapter>.md`, otherwise the path given
-   there. Exact commands per operation and error handling. Read first.
+   the adapter path under "Plugin files", otherwise the path given there. Exact commands per operation and error handling. Read first.
 2. `resume.md` — start of every "continue": reconcile, then pick a batch.
 3. `run-task.md` — task review, then Developer → Review → QA loop with
    status moves; `qa-checks.md` — what QA must check.
