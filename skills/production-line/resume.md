@@ -1,21 +1,26 @@
 # Resume ("continue production")
 
 Do this at the start of every production run, before picking new work.
+`<default>` is the default branch from `AGENTS.md`; `<KEY>` is a task key
+in the tracker's form (`ACME-12` for Jira, `#12` for GitHub and GitLab).
 
 0. Preconditions, in the main checkout: `git status --porcelain` is empty,
-   the current branch is `main`, and after `git fetch origin` local `main`
-   equals `origin/main`. If any fails, stop and report: new worktrees branch
-   from `origin/main`, so an unpushed `main` gives workers stale instructions.
-1. List the board (`jira.md`), `git worktree list` and
+   the current branch is `<default>`, and after `git fetch origin` local
+   `<default>` equals `origin/<default>`. If any fails, stop and report: new
+   worktrees branch from `origin/<default>`, so an unpushed default branch
+   gives workers stale instructions.
+1. tracker: list-open, then `git worktree list` and
    `git branch --list 'feature/*'`.
-2. A task counts as released when `git log main --oneline --grep '^<KEY>:'`
-   finds its release merge commit (`release.md` writes `<KEY>: <summary>`).
-3. Ignore `Done` and `To Do` tasks here. Reconcile the others so Jira matches
-   git, and note each change for the report:
-   - released but not `Done` → move to `Done`;
+2. A task counts as released when
+   `git log <default> --oneline --grep '^<KEY>: '` finds its release merge
+   commit (`release.md` writes `<KEY>: <summary>`). The trailing `: ` keeps
+   `ACME-1` from matching `ACME-12`, and `#1` from matching `#12`.
+3. Ignore `Done` and `To Do` tasks here. Reconcile the others so the tracker
+   matches git, and note each change for the report:
+   - released but not `Done` → tracker: move to `Done`, then tracker: close;
    - `Waiting For Release`, not released, branch exists → run `release.md`;
    - `In Development`/`Review`/`QA`/`Waiting For Release`, not released, and
-     no `feature/<KEY>-*` branch → move back to `To Do`.
+     no `feature/<KEY>-*` branch → tracker: move back to `To Do`.
 4. Continue each remaining in-progress task from its status on its existing
    branch; never open a second branch or restart it:
    - `In Development` → `git worktree remove <its worktree>` if it has one
@@ -27,10 +32,10 @@ Do this at the start of every production run, before picking new work.
 5. Run a rolling queue: keep up to 3 tasks in progress at once. Whenever a
    slot frees (a task reaches `Done`, or stops blocked for the user), pick
    the next `To Do` task in board order that is not blocked by an open task
-   (Jira "is blocked by" links) and whose likely files do not overlap any
-   task in progress, plans included. If unsure about overlap, wait for the
-   slot that frees it. Before picking, check whether a retro is due.
+   (the tracker's "blocked by" marks) and whose likely files do not overlap
+   any task in progress, plans included. If unsure about overlap, wait for
+   the slot that frees it. Before picking, check whether a retro is due.
 6. Run each task with `run-task.md`; Developers run in the background,
    concurrently. Report to the user when nothing more can be started and
    the running work is finished or blocked, or on a stop rule in
-   `SKILL.md`. No per-task chat notes; the Jira board shows progress.
+   `SKILL.md`. No per-task chat notes; the tracker board shows progress.

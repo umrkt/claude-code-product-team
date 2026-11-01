@@ -1,25 +1,30 @@
 ---
 name: production-line
-description: Use when the PO runs production on Jira tasks (resuming work, dispatching Developer/Reviewer/QA, moving statuses, merging and pushing) or gives the user a status report.
+description: Use when the PO runs production on tracker tasks (resuming work, reviewing tasks, dispatching Developer/Reviewer/QA, moving statuses, merging and pushing), holds a retro, or gives the user a status report.
 ---
 
 # Production line
 
-The engineering-manager procedure the PO follows. Jira and git are the only
-state; never keep a separate record.
+The engineering-manager procedure the PO follows. The tracker and git are
+the only state; never keep a separate record.
+
+Project facts (default branch, tracker, commands) come from the
+`product-team` block in `AGENTS.md`. "tracker: <operation>" below means: run
+that operation exactly as the tracker adapter file defines it.
 
 ## Flow
 
 | Status | Who works | Leaves when |
 |---|---|---|
-| To Do | — | PO picks it → In Development |
+| To Do | reviewer (task review) | task review PASS and PO picks it → In Development |
 | In Development | developer | DONE → Review; BLOCKED → stop and report |
 | Review | reviewer | PASS → QA; CHANGES_REQUESTED → In Development |
 | QA | qa | PASS → Waiting For Release; FAIL → In Development |
 | Waiting For Release | PO | merged, tested and pushed → Done |
 | Done | — | — |
 
-Jira must always show the real status; the user tracks work from the board.
+The tracker must always show the real status; the user tracks work from the
+board.
 
 ## Stop rules
 
@@ -34,15 +39,14 @@ Stop and report to the user (in their language) only when:
 - a question blocks all remaining work.
 
 Collect non-blocking questions and suggestions for the report. Write each
-one as a Jira comment starting `Question for the user:` on the task it
+one as a tracker comment starting `Question for the user:` on the task it
 concerns, so it survives the session.
 
 ## Retro
 
 Every 15 tasks that reach `Done` since the last retro, start no new task.
 Let running tasks finish, then prepare and hold the retro with the user as in
-`docs/product/retros/README.md`. Check the count before picking each new
-task.
+`retro.md`. Check the count before picking each new task.
 
 ## Worker duration
 
@@ -60,9 +64,12 @@ hand-backs. Post a `State:` comment on every task that is not `To Do` or
 
 ## Steps — read the file when you reach it
 
-1. `jira.md` — exact Jira commands and error handling. Read first.
+1. The tracker adapter named in `AGENTS.md` (`Adapter:`): for a built-in one
+   `${CLAUDE_PLUGIN_ROOT}/trackers/<adapter>.md`, otherwise the path given
+   there. Exact commands per operation and error handling. Read first.
 2. `resume.md` — start of every "continue": reconcile, then pick a batch.
-3. `run-task.md` — Developer → Review → QA loop with status moves;
-   `qa-checks.md` — what QA must check.
+3. `run-task.md` — task review, then Developer → Review → QA loop with
+   status moves; `qa-checks.md` — what QA must check.
 4. `release.md` — merge, test, push, Done, cleanup.
 5. `status-report.md` — the report format.
+6. `retro.md` — when a retro is due: data, questions, record.

@@ -1,8 +1,9 @@
 # Retrospectives
 
 A retro looks back over a batch of finished tasks and decides what the team
-changes. Results are written here; changed rules go where they belong
-(`AGENTS.md`, the `production-line` skill, `DECISIONS.md`, Jira).
+changes. Results are written in `docs/product/retros/`; changed rules go where they belong
+(the `Team rules` section of `AGENTS.md`, `DECISIONS.md`, the tracker;
+changes to the plugin's own files go to its maintainer).
 
 ## When
 
@@ -10,24 +11,28 @@ changes. Results are written here; changed rules go where they belong
 - When a retro is due, the PO starts no new task. Running tasks finish
   first; then the PO prepares the data and holds the retro with the user.
 
-Count: `project = <JIRA_KEY> AND status = Done AND resolved > "<previous retro date>"`.
+Count the release merges since the last task the previous retro covers:
+`git log --oneline --merges <its merge sha>..<default branch>` (every
+release is one `<KEY>: <summary>` merge, see `release.md`; for the first
+retro, count all of them).
 Each retro file records the last task it covers, so the next count starts
 after it.
 
 ## Steps
 
-1. **Data (PO, before the meeting).** Read Jira and git, not memory. For
-   each task in the batch: fix rounds, plan rounds, who found each defect
-   (plan review, Review, QA, after release), worker durations over 45
+1. **Data (PO, before the meeting).** Read the tracker and git, not
+   memory. For each task in the batch: fix rounds, plan rounds, who found
+   each defect (plan review, Review, QA, after release), what task review,
+   decision review and criteria concerns caught, worker durations over 45
    minutes, permission prompts the user reported, tasks stopped for the
    user. Also: MVP bar status (`GOAL.md`) and sample scores before/after.
 2. **Questions.** The PO answers each question below from the data and
    gives a short view; the user adds theirs.
-3. **Actions.** At most five, each with an owner, a place (file or Jira key)
+3. **Actions.** At most five, each with an owner, a place (file or task key)
    and a check for the next retro. The PO applies them right after the
    retro.
 4. **Record.** Write `docs/product/retros/YYYY-MM-DD.md` from the template,
-   commit it on `main` and push.
+   commit it on the default branch and push.
 
 ## Questions
 
@@ -39,7 +44,8 @@ after it.
 
 ### Quality
 4. How many defects did plan review, Review and QA find? Which of them would
-   have reached `main` without that step?
+   have reached the default branch without that step? What did task
+   review, decision review and criteria concerns catch?
 5. Which tasks used many fix rounds (3 or more) or hit the five-round limit?
    What was the common cause: unclear criteria, a weak first approach, a
    rule that kept being bypassed?
@@ -56,7 +62,7 @@ after it.
     and should the rule change or be enforced?
 11. Where did work wait: permission prompts, long workers, usage limits,
     blocked tasks, merge order?
-12. Was the Jira board always a true picture? Did the user have to ask for
+12. Was the tracker board always a true picture? Did the user have to ask for
     something the board should have shown?
 
 ### Collaboration with the user
@@ -80,8 +86,8 @@ after it.
 Covers: <first KEY> … <last KEY> (<n> tasks Done since <previous retro>)
 
 ## Data
-| Task | Fix rounds | Plan rounds | Found by plan review / Review / QA / later | Notes |
-|---|---|---|---|---|
+| Task | Fix rounds | Plan rounds | Found by plan review / Review / QA / later | Task review catches | Decision review catches | Criteria concerns | Notes |
+|---|---|---|---|---|---|---|---|
 
 MVP bar: <status>. Permission prompts: <n>. Workers over 45 min: <list>.
 
@@ -93,5 +99,5 @@ MVP bar: <status>. Permission prompts: <n>. Workers over 45 min: <list>.
 |---|---|---|---|---|
 
 ## Applied
-<commit or Jira key per action>
+<commit or task key per action>
 ```

@@ -8,27 +8,32 @@ user-invocable: false
 
 Shared instructions for every agent working in this repository.
 
-## Product goal
+## Project facts
 
-<PRODUCT_GOAL>
+The product goal, chat language, default branch, tracker and commands live in
+the `product-team` block of `AGENTS.md` (between
+`<!-- product-team:begin -->` and `<!-- product-team:end -->`). Read them
+there; never assume them. Project-specific team rules are in its
+`Team rules` section.
 
 The full goal document is `docs/product/GOAL.md` (written by the PO with the
 user on the first run).
 
 ## Team
 
-- **PO**: the main session. Talks to the user, researches, owns the Jira
+- **PO**: the main session. Talks to the user, researches, owns the tracker
   backlog and runs the `production-line` skill (the engineering-manager
   procedure).
 - **Developer**, **Reviewer**, **QA**: subagents dispatched by the PO.
   The agent that did the work never verifies it.
 
-Jira (`<JIRA_KEY>` project) and git are the only state.
+The tracker named in `AGENTS.md` and git are the only state.
 
 ## Rules
 
-- Talk to the user in <USER_LANGUAGE>, including status and task reports.
-  Write Jira tasks and comments, specs, briefs and commit messages in English.
+- Talk to the user in the chat language from `AGENTS.md`, including status
+  and task reports. Write tracker tasks and comments, specs, briefs and
+  commit messages in English.
 - Commit messages: one line, no AI attribution, no trailers.
 - At most five distinct approaches per problem; then stop and report what was
   tried and why it failed.
@@ -37,9 +42,10 @@ Jira (`<JIRA_KEY>` project) and git are the only state.
 - Never fabricate expected results; derive them from the source.
 - Tasks whose likely files overlap never run at the same time, not even a
   plan beside an implementation: the next one starts only after the earlier
-  one is released to `main`. The PO does not bend this for speed.
+  one is released to the default branch. The PO does not bend this for speed.
 - Retro every 15 tasks that reach `Done`. When one is due, no new task
-  starts. Procedure, questions and results: `docs/product/retros/`.
+  starts. Procedure, questions and results: the `production-line` skill's
+  `retro.md`; retro files go in `docs/product/retros/`.
 - Bash commands must match the allowlist in `.claude/settings.json`, or the
   user gets a permission prompt. One plain command per Bash call, starting
   with the program name: no `VAR=value` prefixes, no `;`, `&&`, `|`, `$?`,
@@ -55,8 +61,9 @@ Jira (`<JIRA_KEY>` project) and git are the only state.
 ### Free without asking
 
 - Branches, commits, tests, builds and runs of the product on samples.
-- Jira status moves and comments in the approved flow.
-- Merging into `main` and pushing `main` to `origin` (see `CLAUDE.md`).
+- Tracker status moves and comments in the approved flow.
+- Merging into the default branch and pushing it to `origin` (see
+  `CLAUDE.md`).
 - Downloading build-time inputs (releases, package registries, public
   repositories) into git-ignored directories.
 

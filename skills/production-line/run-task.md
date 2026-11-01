@@ -1,28 +1,52 @@
 # Run one task
 
 Each worker ends with a hand-back block (`RESULT`, `BRANCH`, `WORKTREE`,
-`COMMIT`, `SUMMARY`, `FINDINGS`; the Developer also `DECISIONS`). Always use
-`BRANCH` and `WORKTREE` from the Developer's latest hand-back; the worktree
-path changes on every Developer dispatch.
+`COMMIT`, `SUMMARY`, `FINDINGS`; the Developer also `DECISIONS`, Reviewer
+and QA also `CRITERIA_CONCERNS`). Always use `BRANCH` and `WORKTREE` from the
+Developer's latest hand-back; the worktree path changes on every Developer
+dispatch.
 
-**Read the task first.** Workers never read Jira; they see only the brief.
-Before every dispatch, read the task (`jira.md`, "Read one"; it shows the
-description and all comments). Carry into the brief every comment that
-changes scope or criteria: user decisions, PO scope notes, acceptance
-criteria changes. Developer fix briefs also get the latest Review/QA
-findings. Reviewer and QA briefs do not get Developer claims or earlier
-review verdicts (blind hand-off below).
+**Read the task first.** Workers never read the tracker; they see only the
+brief. Before every dispatch, tracker: read the task (description and all
+comments). Carry into the brief every comment that changes scope or
+criteria: user decisions, PO scope notes, acceptance criteria changes.
+Developer fix briefs also get the latest Review/QA findings. Reviewer and QA
+briefs do not get Developer claims or earlier review verdicts (blind
+hand-off below).
 
-**Blind hand-off.** Reviewer and QA briefs contain only: Jira key, acceptance
-criteria, branch, worktree, commit, and shared team knowledge (user
-decisions, known environment limits, accepted PO decisions). Never pass the
-Developer's SUMMARY or claims ("tests pass", "I fixed X") to Reviewer or QA;
-they find out for themselves. You may name areas to look at, as questions,
-not as claims.
+**Blind hand-off.** Reviewer and QA briefs contain only: task key,
+acceptance criteria, branch, worktree, commit, and shared team knowledge
+(user decisions, known environment limits, accepted PO decisions). QA briefs
+also name `${CLAUDE_PLUGIN_ROOT}/skills/production-line/qa-checks.md`. Never
+pass the Developer's SUMMARY or claims ("tests pass", "I fixed X") to
+Reviewer or QA; they find out for themselves. You may name areas to look
+at, as questions, not as claims.
+
+**Task review.** A task never leaves `To Do` unreviewed. When a task is new,
+or its criteria changed since its last task review, dispatch `reviewer` with
+a task-review brief: the task text, acceptance criteria, risky or not,
+likely files, `docs/product/GOAL.md` and `docs/product/DECISIONS.md`. Never
+your reasons for writing it (blind hand-off). Tasks created together go in
+one brief. `CHANGES_REQUESTED` → revise the task in the tracker and
+resubmit. After two failed rounds, tracker: comment `Question for the user:`
+with the findings, and leave the task in `To Do` for the user. Task-review
+rounds do not count as fix rounds.
+
+**Criteria concerns.** A `CRITERIA_CONCERNS` line other than "none" from
+Reviewer or QA may not be dismissed. Either fix the criteria (tracker:
+comment with the change, then a new task review, then re-dispatch the stage
+that raised it) or bring it to the user as a `Question for the user:`
+comment and stop this task. These rounds do not count as fix rounds.
 
 **Decisions.** Post the Developer's `DECISIONS` line (if not "none") as a
-Jira comment. Product or architecture decisions you accept also go into
-`docs/product/DECISIONS.md` (one dated line each, task key, why).
+tracker comment. A product or architecture decision you want in
+`docs/product/DECISIONS.md` (yours, or a Developer one you promote) first
+goes to `reviewer` as a decision-review brief: the decision,
+`docs/product/GOAL.md` and the previous decisions. `ACCEPT` → write it (one
+dated line, task key, why). `OBJECT` → tracker: comment
+`Question for the user:` with the decision and the objection; tasks that
+depend on it wait, other work continues. Decisions the user made need no
+review.
 
 **Sending work back to the Developer** (fix or continue brief): first run
 `git worktree remove <latest worktree>` from the main checkout, so the branch
@@ -31,9 +55,9 @@ uncommitted changes, stop and report to the user; never use `--force`. If it
 says the worktree is locked, `git worktree unlock <path>` and retry once.
 
 **Fix rounds.** Count send-backs per task (Review and QA together). Note the
-round in the Jira comment ("fix round 2/5"). If Review or QA still fails after
-the fifth fix round, do not send it back again: comment what kept failing,
-leave the status, and report to the user.
+round in the tracker comment ("fix round 2/5"). If Review or QA still fails
+after the fifth fix round, do not send it back again: comment what kept
+failing, leave the status, and report to the user.
 
 **Plan first for risky tasks.** A task is risky if it changes what the
 product accepts as truth (core rules, data contracts, expected answers'
@@ -43,13 +67,14 @@ no code. Move to `Review` and dispatch `reviewer` with a plan-review brief.
 `CHANGES_REQUESTED` → back to `In Development` with a plan-fix brief (plan
 rounds do not count as fix rounds). `PASS` → back to `In Development` and
 dispatch the Developer with a continue brief that includes the approved
-plan. Mark the task risky in the Jira comment when you start it. A plan is
-work on the task: it counts for the file-overlap rule.
+plan. Mark the task risky in the tracker comment when you start it. A plan
+is work on the task: it counts for the file-overlap rule.
 
-1. Move the task from `To Do` to `In Development`. Dispatch `developer` with
-   a new-task brief (or a plan brief if risky): Jira key, summary,
-   acceptance criteria.
-2. Developer `BLOCKED` → leave the status, add a Jira comment with the
+0. The task has passed task review with its current criteria.
+1. tracker: move the task from `To Do` to `In Development`. Dispatch
+   `developer` with a new-task brief (or a plan brief if risky): task key,
+   summary, acceptance criteria.
+2. Developer `BLOCKED` → leave the status, tracker: comment with the
    blocker, and stop for this task (report it). Developer `DONE` → move to
    `Review` and dispatch `reviewer` with key, criteria, branch, worktree.
 3. Reviewer `CHANGES_REQUESTED` → move back to `In Development` and send the
@@ -61,9 +86,11 @@ work on the task: it counts for the file-overlap rule.
    and re-run QA; otherwise stop and report.
    QA `PASS` → move to `Waiting For Release` and continue with `release.md`.
 
+Handle `CRITERIA_CONCERNS` (above) before acting on a `PASS`.
+
 Count distinct approaches per problem across fix loops. After five without
 success, stop and report what was tried.
 
-Every brief repeats the command rules from `AGENTS.md` (one plain command
-per Bash call, no `cd`, pipes or env prefixes; `python3 -I -c` allowed), so
-workers do not stall on permission prompts.
+Every brief repeats the command rules from the `team-rules` skill (one plain
+command per Bash call, no `cd`, pipes or env prefixes; `python3 -I -c`
+allowed), so workers do not stall on permission prompts.

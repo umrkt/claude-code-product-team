@@ -1,29 +1,31 @@
 # QA checks
 
 Apply what fits the task. Report each check with the command and result.
-Replace the placeholders with your project's real commands.
+The commands are the ones in the `Commands` section of `AGENTS.md`; a
+command marked `pending` does not exist yet, so report it as skipped.
 
 ## Always
 
-- `<BUILD_CMD>` and `<TEST_CMD>` in the worktree, and `<FORMAT_CHECK>` on
-  the files the branch changes (must report nothing).
+- The Build and Test commands in the worktree, and the Format check command
+  on the files the branch changes (must report nothing).
 - Every other test suite the repository has.
 - Try at least one negative path from the acceptance criteria (bad input,
   tampered file, wrong line, missing tool) and confirm it fails safely.
 
 ## Running the product
 
-- `<RUN_PRODUCT>` on a scratch copy of each relevant sample. Never run on
-  the repository's own test data in place.
-- Compare main and branch on the same samples, so a change is measured, not
-  guessed.
+- The Run product command on a scratch copy of each relevant sample. Never
+  run on the repository's own test data in place.
+- Compare the default branch and the feature branch on the same samples, so
+  a change is measured, not guessed.
 - Downloaded samples are untrusted: read them, never run their code, builds
   or tests.
 
 ## Per output type
 
-Add one section per kind of output your product makes. For each, say what
-"correct" means and how QA proves it, for example:
+`AGENTS.md` lists, under `QA output types`, each kind of output the product
+makes, what "correct" means and how QA proves it. Apply the ones the task
+touches. Typical examples:
 
 - **Expected answers.** Derive the answer yourself from the source before
   opening the answer file, then compare. Spot-check at least five facts per

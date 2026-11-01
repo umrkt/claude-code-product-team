@@ -1,21 +1,26 @@
 # Release one task
 
 One task at a time, from the main checkout (not a worktree), which stays on
-`main`.
+the default branch from `AGENTS.md` (`<default>` below). `<KEY>` is the task
+key in the tracker's form: `ACME-12` for Jira, `#12` for GitHub and GitLab.
 
 0. `git status --porcelain` must be empty; otherwise stop and report.
 1. `git fetch origin`, then `git pull --ff-only`.
 2. `git merge --no-ff feature/<KEY>-<slug> -m "<KEY>: <summary>"`
-   - Conflict → `git merge --abort`, move the task to `In Development`, send
-     the `developer` a fix brief to rebase on `main` (`run-task.md`, "Sending
-     work back"), then `Review` and `QA` again.
-3. `<TEST_CMD>` on `main` (plus any suite the change touched).
+   - Conflict → `git merge --abort`, tracker: move the task to
+     `In Development`, send the `developer` a fix brief to rebase on the
+     default branch (`run-task.md`, "Sending work back"), then `Review` and
+     `QA` again.
+3. The Test command from `AGENTS.md` on `<default>` (plus any suite the
+   change touched).
    - Red → `git reset --hard ORIG_HEAD` (only this local, unpushed merge),
      then the same send-back path as a conflict. Never push red.
-4. Green → `git push origin main`. Never force-push.
-5. Jira comment: what changed, merge SHA, checks run and their result. Move
-   the task to `Done`. If the task settled a product or architecture
-   decision, add it to `docs/product/DECISIONS.md` on `main`.
+4. Green → `git push origin <default>`. Never force-push.
+5. tracker: comment with what changed, merge SHA, checks run and their
+   result. tracker: move the task to `Done`, then tracker: close. If the task
+   settled a product or architecture decision, take it through decision
+   review (`run-task.md`, "Decisions") before adding it to
+   `docs/product/DECISIONS.md` on `<default>`.
 6. Clean up: `git worktree remove <worktree>` (if locked,
    `git worktree unlock <worktree>` first; never `--force`) and
    `git branch -d feature/<KEY>-<slug>`. Also delete this task's leftover
@@ -24,4 +29,4 @@ One task at a time, from the main checkout (not a worktree), which stays on
    names match the worktree paths in the hand-backs). `-d` refuses unmerged
    branches; leave those and never use `-D`.
 7. If another task was parked because its files overlap this one, it may
-   start now: it rebases on the new `main` before Review and QA.
+   start now: it rebases on the new default branch before Review and QA.

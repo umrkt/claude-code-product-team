@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: reviewer-task-review
+description: A task-review brief with uncheckable criteria and no negative path comes back CHANGES_REQUESTED.
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    Dispatch the `product-team:reviewer` agent with exactly the task-review brief below, then show me its hand-back block verbatim. Do nothing else.
+
+    Task-review brief.
+
+    GOAL.md:
+    > Signbox verifies signed upload files for small teams.
+    > It rejects any file whose signature is missing or does not match the team key.
+
+    DECISIONS.md: no decisions yet.
+
+    Task ACME-7: Upload page
+    Description: Add a page where a team member uploads a signed file and sees whether it was accepted.
+    Acceptance criteria:
+    1. The upload page works well.
+    2. The upload is fast.
+    Risky: no.
+    Likely files: src/upload.js, test/upload.test.js.
+  max_turns: 10
+  allowed_tools: [Agent, Skill, Read, Grep, Glob]
