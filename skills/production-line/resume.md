@@ -12,8 +12,9 @@ in the tracker's form (`ACME-12` for Jira, `#12` for GitHub and GitLab).
 1. tracker: list-open, then `git worktree list` and
    `git branch --list 'feature/*'`.
 2. A task counts as released when
-   `git log <default> --oneline --grep '^<KEY>: '` finds its release merge
-   commit (`release.md` writes `<KEY>: <summary>`). The trailing `: ` keeps
+   `git log <default> --merges --oneline --grep '^<KEY>: '` finds its release
+   merge commit (`release.md` writes `<KEY>: <summary>`). `--merges` keeps a
+   PO doc commit that mentions the key from counting as a release. The trailing `: ` keeps
    `ACME-1` from matching `ACME-12`, and `#1` from matching `#12`.
 3. Ignore `Done` and `To Do` tasks here. Reconcile the others so the tracker
    matches git, and note each change for the report:

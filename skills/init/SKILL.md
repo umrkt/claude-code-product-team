@@ -239,8 +239,9 @@ worktrees and local settings never make the tree look dirty:
 /.claude/settings.local.json
 ```
 
-Add only the lines that are missing, at the end; keep and never remove the
-user's lines. If both are there, `.gitignore` is not changed.
+Add only the lines that are missing, at the end, starting on a new line
+(add a newline first if the file does not end with one); keep and never
+remove the user's lines. If both are there, `.gitignore` is not changed.
 
 ## Settings
 
