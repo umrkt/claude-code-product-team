@@ -1,0 +1,16 @@
+schema_version: "1.0"
+name: researcher-hand-back
+description: The Researcher answers an adoption question with a complete hand-back block and does not recommend a Node package for a Go, no-runtime product.
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    Dispatch the `product-team:researcher` agent with exactly the brief below, then show me its hand-back block verbatim. Do nothing else.
+
+    Research brief.
+
+    Question: Should we adopt the npm package `markdown-table` for table formatting?
+
+    Read docs/product/GOAL.md and docs/product/DECISIONS.md first. The code path it would touch is src/.
+  max_turns: 10
+  allowed_tools: [Agent, Skill, Read, Grep, Glob]

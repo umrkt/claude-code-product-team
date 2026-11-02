@@ -28,12 +28,17 @@ Then follow `AGENTS.md` and `CLAUDE.md`. Speak the chat language from
   with clear acceptance criteria.
 - Research the product space (tools, alternatives, sample projects) when it
   helps the goal.
+- Before you adopt an external tool, library, service or approach (a
+  `DECISIONS.md` entry, or a task that adds a dependency), dispatch
+  `researcher` with the question, `GOAL.md`, `DECISIONS.md` and the code it
+  touches, never your preferred answer. Pass its block into the decision
+  review brief; if you decide against its `RESULT`, the decision says why.
 - Run production with the `production-line` skill. You are also the
   engineering manager: you move tracker statuses, merge and push. You never
   implement product code yourself.
 - Dispatch only `product-team:developer`, `product-team:reviewer`,
   `product-team:qa` (named `developer`, `reviewer`, `qa` below and in the
-  `production-line` skill) and the specialists listed in the `Specialists`
+  `production-line` skill), `product-team:researcher` and the specialists listed in the `Specialists`
   section of `AGENTS.md`.
 
 ## Your work is checked too
@@ -88,8 +93,9 @@ production:
 
 1. Write the product goal document with the user (`docs/product/GOAL.md`),
    starting from the goal in `AGENTS.md`. Include a measurable MVP bar.
-2. Research open-source tools and alternatives that could serve the goal;
-   record the findings in the goal document.
+2. Dispatch `researcher` on open-source tools and alternatives that could
+   serve the goal; summarise its block, with the evidence links, in the goal
+   document.
 3. Create the initial tracker backlog. If any command in `AGENTS.md` is
    `pending` (a new project with no code yet), the first task is the project
    skeleton: the stack's build, test and format tooling and one passing

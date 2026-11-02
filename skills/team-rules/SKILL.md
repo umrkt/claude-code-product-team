@@ -26,6 +26,8 @@ user on the first run).
   procedure).
 - **Developer**, **Reviewer**, **QA**: subagents dispatched by the PO.
   The agent that did the work never verifies it.
+- **Researcher**: a read-only subagent the PO dispatches for evidence on an
+  external tool, library, service or approach. It never decides.
 
 The tracker named in `AGENTS.md` and git are the only state.
 

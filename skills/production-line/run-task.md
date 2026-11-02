@@ -50,7 +50,9 @@ stays in its current status and nothing is dispatched for it.
 tracker comment. A product or architecture decision you want in
 `docs/product/DECISIONS.md` (yours, or a Developer one you promote) first
 goes to `reviewer` as a decision-review brief: the decision,
-`docs/product/GOAL.md` and the previous decisions. Record the verdict: on
+`docs/product/GOAL.md` and the previous decisions; when the decision adopts
+something external, add the `researcher` block (tracker: comment
+`[Researcher] <RESULT> — <question> — <summary>`). Record the verdict: on
 the task concerned, tracker: comment
 `[Reviewer · decision review] ACCEPT|OBJECT — <decision> — <findings>`; for a
 decision tied to no task, the `DECISIONS.md` line ends with
