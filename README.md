@@ -350,8 +350,9 @@ docs/
   specialists.md             adding your own Review or QA checkers
 ```
 
-Everything except `init` and `doctor` is a hidden skill (`user-invocable:
-false`) that agents load with the Skill tool, so nothing depends on reading
+Every skill except `init`, `doctor` and `production-line` is hidden
+(`user-invocable: false`, not in the `/` menu) and loaded by agents with
+the Skill tool or a `skills:` preload, so nothing depends on reading
 files under the plugin's install folder (which
 `permissions.blockReadsOutsideWorkingDirectories` refuses).
 

@@ -256,10 +256,12 @@ Start from the `.claude/settings.json` template and add to `permissions.allow`:
   and `Bash(glab auth status*)`.
 
 Fill `<PLUGIN_REPO>` in `extraKnownMarketplaces` from where the user
-installed this plugin's marketplace: read
-`~/.claude/plugins/known_marketplaces.json` (the `product-team-plugins`
-entry; `claude plugin marketplace list` shows the same). A GitHub source
-gives its `owner/name`; prefer it. Only when there is no GitHub entry, ask
+installed this plugin's marketplace: run
+`claude plugin marketplace list --json` (one plain command) and take the
+entry whose `name` is `product-team-plugins`. If its `source` is `github`,
+its `repo` is the `owner/name`; prefer it. Only when there is no such
+GitHub entry (another source such as `directory`, no entry, or the command
+fails), ask
 the user for the GitHub `owner/name` teammates should install from; if
 there is none, leave `extraKnownMarketplaces` out and keep
 `enabledPlugins`. The value must match `^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$`
@@ -270,11 +272,13 @@ nothing, and ask the user to check where they installed the plugin from.
 Fill `<PLUGIN_REF>` with `v` followed by this plugin's installed version,
 e.g. `v0.1.0`: teammates get the released version, not whatever is on the
 default branch, and a release only bumps `plugin.json`. Run
-`claude plugin list --json` (one plain command) and take the `version` of
-the entry whose `id` is `product-team@product-team-plugins` (installed
-under another marketplace name: the entry whose `id` starts with
-`product-team@`). If the command fails or no entry matches, ask the user
-for the version (under **Questions**) and say why. During detection (before the first message),
+`claude plugin list --json` (one plain command). Of the entries whose
+`id` is `product-team@product-team-plugins` (installed under another
+marketplace name: whose `id` starts with `product-team@`), take the
+`version` of the one whose `projectPath` is this repository; if none has
+it, of the single one with `enabled: true`. If the command fails, no entry
+matches, or several remain with different versions, ask the user for the
+version (under **Questions**) and say why. During detection (before the first message),
 check the tag exists with
 `git ls-remote --tags https://github.com/<PLUGIN_REPO>.git v<version>`
 (read-only; never create a tag). If it prints nothing, or the repository

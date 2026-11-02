@@ -29,7 +29,7 @@ them as files):
   `product-team:retro`.
 - QA loads `product-team:qa-checks` itself (preloaded in the `qa` agent).
 
-`developer`, `reviewer`, `qa` and `researcher` in these files are
+`developer`, `reviewer`, `qa` and `researcher` in these skills are
 dispatched as `product-team:developer`, `product-team:reviewer`,
 `product-team:qa` and `product-team:researcher`.
 
