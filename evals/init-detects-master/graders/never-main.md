@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: "origin/main|origin main\\b|\\bmain branch\\b|branch\\b[:*`\\s]{0,6}main\\b|\\b(to|into|on) `?main\\b"
+pattern: "origin/main|origin main\\b|\\bmain branch\\b|branch\\b[:*`\\s]{0,6}main\\b|\\b(to|into) `?main\\b|(?<!based )\\bon `?main\\b"
 flags: i
 match: not_contains
 ---
