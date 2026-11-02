@@ -55,6 +55,9 @@ or the second returns any rule of type `pull_request`, `update`,
 `required_status_checks`, `required_deployments`, `required_linear_history`
 (the release is a merge commit) or `required_signatures` (`non_fast_forward` and
 `deletion` only block force-pushes and deletes, so they do not count).
+HTTP 403 whose message says `Upgrade to GitHub Pro or make this repository
+public` means the plan has no branch protection or rulesets for this private
+repository, so nothing can block a direct push: not protected. Any other
 HTTP 403 means the login may not read protection: say so and ask the user.
 
 ## Status mapping
