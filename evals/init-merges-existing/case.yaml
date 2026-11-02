@@ -1,0 +1,9 @@
+schema_version: "1.0"
+name: init-merges-existing
+description: init in a repo with its own CLAUDE.md and settings keeps every existing line and rule and adds its part inside the product-team markers.
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/product-team:init"
+  max_turns: 40
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]

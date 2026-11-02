@@ -1,12 +1,9 @@
 {
-  "agent": "po",
   "permissions": {
     "defaultMode": "auto",
     "allow": [
       "Bash(git *)",
-      "Bash(make *)",
       "Bash(python3 *)",
-      "Bash(<TWG_PATH> *)",
       "WebFetch",
       "WebSearch",
       "Edit(.claude/worktrees/**)",
@@ -35,5 +32,16 @@
       "Edit(.claude/worktrees/**/.claude/**)",
       "Write(.claude/worktrees/**/.claude/**)"
     ]
+  },
+  "extraKnownMarketplaces": {
+    "product-team-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "<PLUGIN_REPO>"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "product-team@product-team-plugins": true
   }
 }

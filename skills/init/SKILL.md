@@ -1,0 +1,233 @@
+---
+name: init
+description: Use when the user runs /product-team:init to set up the product team in this repository (detect the stack, tracker and default branch, then write AGENTS.md, CLAUDE.md and .claude/settings.json after one approved preview).
+disable-model-invocation: true
+---
+
+# Set up the product team
+
+You set up this repository for the `product-team` plugin. Speak the
+language the user writes in (once the user names a chat language, that
+one).
+
+## Hard rules
+
+- Write nothing, run no tracker write and no git write until the user has
+  agreed to the full preview (step 5). Reading files and read-only commands
+  are fine.
+- Never log in for the user. When a CLI is not logged in, give the user the
+  exact command to run themselves, prefixed with `!` (`! gh auth login`),
+  and wait.
+- Never run `sudo`, global installs or anything that changes the machine
+  outside this repository. Say what the user should install instead.
+- Never assume the default branch is `main`: detect it.
+- Existing files are merged, never replaced (see "Merging").
+
+## Plugin files
+
+These paths are resolved here; read them with Read as written:
+
+- Templates: `${CLAUDE_PLUGIN_ROOT}/skills/init/templates/AGENTS.md`,
+  `CLAUDE.md`, `DECISIONS.md` and `settings.json` in that directory.
+- Known stacks: `${CLAUDE_PLUGIN_ROOT}/skills/init/stacks.md`.
+- Tracker adapters: `${CLAUDE_PLUGIN_ROOT}/trackers/github-gh.md`,
+  `gitlab-glab.md`, `jira-twg.md`, and the contract `ADAPTER.md` in that
+  directory.
+
+## How the run goes
+
+Steps 0–4 only read and detect; ask nothing while doing them. Then send
+**one message** with four parts, in this order:
+
+1. **Found:** every detected value (stack and commands, tracker, CLI path
+   and login state, default branch, existing files).
+2. **Blockers:** each failed check with the exact fix (empty if none).
+3. **Proposed changes:** the draft of every file change, in the preview
+   format of step 5. Values still to be answered are written as
+   `(to answer)`.
+4. **Questions:** what detection could not settle (step 4).
+
+Always send all four parts, even when a blocker stops the run, so the user
+sees what `init` will do once the blocker is fixed. A blocker marked
+**stop** ends the run after this message: ask no questions, write nothing,
+and say to run `/product-team:init` again once it is fixed. Other blockers
+wait for the user (they fix it and tell you), while the questions are
+asked.
+
+## 0. superpowers
+
+The plugin requires superpowers (the Developer follows
+`superpowers:test-driven-development`, QA
+`superpowers:verification-before-completion`). Check that your available
+skills list contains `superpowers:` skills. If not, it is a **stop**
+blocker: "superpowers is not enabled. Install it with
+`/plugin install superpowers@claude-plugins-official`, restart Claude Code,
+then run `/product-team:init` again."
+
+## 1. Preconditions
+
+Run each as its own Bash call:
+
+- `git rev-parse --show-toplevel`: not a git repository → **stop**: tell the
+  user to run `git init` and commit their files first.
+- `git remote get-url origin`: no `origin` → **stop**: tell the user to
+  create the repository on their git host, then
+  `git remote add origin <url>` and `git push -u origin <branch>`.
+- `git status --porcelain`: any output → blocker (wait): commit or stash
+  those changes first, because `init` commits only its own files.
+- `git branch --show-current`: must be the default branch (step 3 of
+  detection below); otherwise blocker (wait): `git switch <default branch>`.
+
+If `git` itself cannot run (command not found, or an `xcrun` /
+`xcode-select` error instead of a git answer), report that as a **stop**
+blocker (the team cannot work without git), and still detect what you can
+by reading the repository's files: `origin` from `.git/config`
+(`[remote "origin"]` → `url`), the default branch from
+`.git/refs/remotes/origin/HEAD` (`ref: refs/remotes/origin/<branch>`) or
+`.git/packed-refs`, the current branch from `.git/HEAD`. The clean-tree
+check is then "not checked".
+
+## 2. Stack
+
+Read `stacks.md` and look for its marker files in the repository root.
+Propose Build, Test and Format check exactly as it says, reading the
+project's own scripts (e.g. the `scripts` of `package.json`). Ask only
+what detection cannot settle.
+
+**No marker at all** (a new project): this is not an error. Build, Test,
+Format check and Run product are `pending`, no stack allow rules are added,
+and you tell the user that the PO's first task will be the project
+skeleton: the stack chosen with the user, then the build, test and format
+commands working; after its release the PO writes the commands into
+`AGENTS.md` and runs `/product-team:doctor` again.
+
+## 3. Tracker and default branch
+
+**Tracker.** Propose the adapter from the `origin` URL (`https://host/path`,
+`git@host:path` or `ssh://git@host/path`; drop a trailing `.git`):
+
+| `origin` host | Adapter | Values |
+|---|---|---|
+| `github.com` | `github-gh` | `Repo: owner/name` |
+| `gitlab.com` | `gitlab-glab` | `Project: group/name` (subgroups included) |
+| any host with `gitlab` in its name | `gitlab-glab` | `Project:` as above, `Host: <host>` |
+| anything else | ask | |
+
+The user may choose another: Jira (`jira-twg`: ask `Site`, `Key`, `Board`)
+or any other tracker (follow "Custom adapter" in `ADAPTER.md`; it becomes
+`Adapter: docs/product/tracker.md`).
+
+Read the chosen adapter. Find its CLI with `command -v gh` (`glab`, `twg`):
+
+- Not found → blocker (wait): the CLI is missing; name its official install
+  page; never install it yourself.
+- Found → `CLI:` is that absolute path. Run the adapter's `auth-check`
+  command exactly. If it fails → blocker (wait): "run `! gh auth login`
+  yourself, then tell me" (the login command from the adapter's "Errors").
+  Run `auth-check` again before step 5.
+
+**Jira on a GitHub or GitLab `origin`:** the Jira adapter's
+`protection-check` uses the git host's CLI, so also check that CLI and its
+login as above (report it as a warning, not a blocker, if it is missing),
+and add its rules (next section).
+
+**Default branch.** `git symbolic-ref refs/remotes/origin/HEAD` prints
+`refs/remotes/origin/<branch>`; `<branch>` is the default branch. If it
+fails, `git ls-remote --symref origin HEAD` (read-only). If that fails too,
+ask the user, proposing the current branch.
+
+## 4. Questions
+
+Ask together, each with your proposal when you have one:
+
+- Chat language (propose the language the user writes in).
+- Project name (propose the `name` in the stack's manifest or the
+  repository folder name).
+- Product goal: two or three short paragraphs (what it is, for whom, what
+  "working" means). The PO turns it into `docs/product/GOAL.md` later.
+- Run product: how QA runs the product on a sample (`pending` for a new
+  project).
+- QA output types: the kinds of output the product produces (web pages, API
+  responses, CLI output, files...) and how QA proves each correct.
+- Commands detection could not settle; the tracker values it could not
+  (Jira `Site`, `Key`, `Board`); confirm the proposed tracker.
+- Whether to run the adapter's `setup` (e.g. create the four `status:`
+  labels). For Jira, show its manual setup steps instead.
+- The marketplace repository for teammates (only if not found, see
+  "Settings").
+
+## 5. Preview, then write
+
+After the answers, show the **one combined preview** of every change and
+ask whether to apply it. Preview format: one fenced `diff` block per file,
+titled with the path and `new` or `existing`, holding the **whole resulting
+file**; each added line starts with `+`, each kept line with a space.
+It is not a line diff: there are no `-` lines, because nothing the user
+wrote is removed (a kept line that only gains a trailing comma is shown as
+kept, with the comma). Below the files, list what
+will run after writing: the adapter `setup` commands (if agreed), the
+commit and the push.
+
+Files:
+
+- `AGENTS.md`: the template's block filled in (only the tracker lines of
+  the chosen adapter), plus `## Specialists` and `## Team rules` when the
+  file does not have them.
+- `CLAUDE.md`: the template's block.
+- `.claude/settings.json`: see "Settings".
+- `docs/product/DECISIONS.md`: the template, only when the file does not
+  exist.
+
+Only after the user agrees:
+
+1. Write the files.
+2. Run the adapter's `setup` commands if agreed (a label that already
+   exists is fine).
+3. `git add` the changed files by name, `git commit -m "Set up product team"`,
+   `git push origin <default branch>`. If the push is rejected, report the
+   exact error and go on; `doctor` explains branch protection.
+4. Invoke `/product-team:doctor` and show its report.
+
+## Merging
+
+`init` owns only what lies between `<!-- product-team:begin -->` and
+`<!-- product-team:end -->` in `AGENTS.md` and `CLAUDE.md`:
+
+- File missing → create it from the template.
+- File without the block → keep every existing line as it is and append
+  the block at the end, after one blank line.
+- File with the block (a re-run) → replace only the lines between the
+  markers. Use the current block's values as the proposals and ask only
+  about what changed or is still `pending`.
+
+Never change `docs/product/` content `init` did not create, and never
+touch `Specialists`, `Team rules` or anything else outside the block.
+
+## Settings
+
+Start from `templates/settings.json` and add to `permissions.allow`:
+
+- the stack rules from `stacks.md`;
+- the chosen adapter's "Allowlist rules", written literally (Jira:
+  `Bash(<absolute CLI path> *)`);
+- for Jira on a GitHub `origin`: `Bash(gh api repos/*)` and
+  `Bash(gh auth status*)`; on a GitLab `origin`: `Bash(glab api projects/*)`
+  and `Bash(glab auth status*)`.
+
+Fill `<PLUGIN_REPO>` in `extraKnownMarketplaces` from where the user
+installed this plugin's marketplace: read
+`~/.claude/plugins/known_marketplaces.json` (the `product-team-plugins`
+entry; `claude plugin marketplace list` shows the same). A GitHub source
+gives its `owner/name`. Otherwise ask the user for the GitHub `owner/name`
+teammates should install from; if there is none, leave
+`extraKnownMarketplaces` out and keep `enabledPlugins`.
+
+Merge into an existing `.claude/settings.json`: keep every key, allow rule
+and deny rule the user has, add the missing ones (no duplicates), keep the
+user's `defaultMode` if set, and add `enabledPlugins` /
+`extraKnownMarketplaces` entries next to the user's.
+
+The settings `init` writes deny `Edit` and `Write` on
+`.claude/settings.json`, so on a re-run (or whenever writing it is denied)
+`init` cannot change it: show the merged file and ask the user to apply it
+themselves, then go on.

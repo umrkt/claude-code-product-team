@@ -1,0 +1,53 @@
+# Known stacks
+
+`init` reads this table to propose the Build, Test and Format check
+commands and the `permissions.allow` rules for the stack. Look for the
+marker files in the repository root.
+
+## How to read a row
+
+- A command in the table is a proposal. Use the project's own entry point
+  when it has one: a `package.json` script, a `Makefile` target, a
+  `[tool.*]` section in `pyproject.toml`.
+- "if configured" means: only when the tool is in the project's
+  dependencies or config. If it is not, the command is unknown: ask the
+  user, proposing `pending`.
+- Every command must be one plain line: no `&&`, pipes, `$(...)` or
+  redirection, so it matches the allowlist.
+- No marker file at all: Build, Test and Format check are `pending`, and no
+  stack rules are added (a greenfield project; the PO's first task is the
+  project skeleton).
+- More than one marker (e.g. a `Makefile` next to a `package.json`): show
+  the candidates and ask which commands the project uses; add the allow
+  rules of every stack whose commands are chosen.
+
+## Table
+
+| Marker | Variant | Build | Test | Format check | Allow rules |
+|---|---|---|---|---|---|
+| `package.json` | `package-lock.json` or no lockfile | `npm run build` (script `build`) | `npm test` (script `test`) | `npm run format:check` (that script), else `npx prettier --check .` if configured | `Bash(npm *)`, `Bash(npx *)`, `Bash(node *)` |
+| `package.json` | `pnpm-lock.yaml` | `pnpm run build` | `pnpm test` | `pnpm run format:check`, else `pnpm exec prettier --check .` if configured | `Bash(pnpm *)`, `Bash(node *)` |
+| `package.json` | `yarn.lock` | `yarn build` | `yarn test` | `yarn format:check`, else `yarn prettier --check .` if configured | `Bash(yarn *)`, `Bash(node *)` |
+| `go.mod` | | `go build ./...` | `go test ./...` | `gofmt -l .` (fails when it lists any file) | `Bash(go *)`, `Bash(gofmt *)` |
+| `pyproject.toml` | `uv.lock` | `uv sync` | `uv run pytest` | `uv run ruff format --check .` or `uv run black --check .`, if configured | `Bash(uv *)` |
+| `pyproject.toml` | `poetry.lock` | `poetry install` | `poetry run pytest` | `poetry run ruff format --check .` or `poetry run black --check .`, if configured | `Bash(poetry *)` |
+| `pyproject.toml` | neither lockfile | `python3 -m compileall -q .` | `python3 -m pytest` | `python3 -m ruff format --check .` or `python3 -m black --check .`, if configured | none beyond the base `Bash(python3 *)` |
+| `Cargo.toml` | | `cargo build` | `cargo test` | `cargo fmt --check` | `Bash(cargo *)` |
+| `*.sln` or `*.csproj` | | `dotnet build` | `dotnet test` | `dotnet format --verify-no-changes` | `Bash(dotnet *)` |
+| `build.gradle` or `build.gradle.kts` | `gradlew` present | `./gradlew assemble` | `./gradlew test` | `./gradlew spotlessCheck` if configured | `Bash(./gradlew *)` |
+| `build.gradle` or `build.gradle.kts` | no `gradlew` | `gradle assemble` | `gradle test` | `gradle spotlessCheck` if configured | `Bash(gradle *)` |
+| `pom.xml` | `mvnw` present | `./mvnw -q compile` | `./mvnw -q test` | `./mvnw spotless:check` if configured | `Bash(./mvnw *)` |
+| `pom.xml` | no `mvnw` | `mvn -q compile` | `mvn -q test` | `mvn spotless:check` if configured | `Bash(mvn *)` |
+| `Makefile` | | `make build` (target `build`) | `make test` (target `test`) | `make format-check`, `make fmt-check` or `make lint` (the target that exists) | `Bash(make *)` |
+
+## Notes per stack
+
+- **Node:** a script missing from `package.json` means that command is
+  unknown (ask, proposing `pending`). npm's default
+  `"test": "echo \"Error: no test specified\" && exit 1"` counts as missing.
+- **Python:** pytest is the default runner; if the project uses another
+  (`unittest`, `tox`, `nox`), propose that one's command instead.
+- **Run product** is never in the table: ask how QA runs the product on a
+  sample, proposing a start script or binary when one is obvious
+  (`npm start`, `go run .`, `cargo run`), or `pending` for a greenfield
+  project.

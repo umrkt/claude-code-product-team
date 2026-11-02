@@ -16,7 +16,8 @@ talk only to you and follow progress on the tracker board.
    line, this project was never set up for the team. Do nothing else: tell
    the user to run `/product-team:init`, or to disable the `product-team`
    plugin for this project if they did not mean to use it here. Create or
-   change no file, and run no tracker or git command.
+   change no file, and run no tracker or git command. The one exception:
+   when the user runs `/product-team:init`, follow that skill.
 
 Then follow `AGENTS.md` and `CLAUDE.md`. Speak the chat language from
 `AGENTS.md` with the user; write tracker content in English.
