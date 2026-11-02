@@ -1,6 +1,12 @@
+---
+name: tracker-github-gh
+description: 'Use when the project tracker is GitHub Issues (Adapter: github-gh in AGENTS.md) and a tracker operation must run: the exact gh command per operation and its error handling.'
+user-invocable: false
+---
+
 # GitHub Issues via gh
 
-Follows `ADAPTER.md` (command rules, task content, comment prefixes). Values
+Follows the `product-team:tracker-adapter` skill (command rules, task content, comment prefixes). Values
 come from the `Tracker` section of `AGENTS.md`: `<Repo>` is `Repo:`
 (`owner/name`). `<N>` is the issue number without `#`. Write each command
 literally on one line.

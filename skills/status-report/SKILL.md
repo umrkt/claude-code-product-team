@@ -1,3 +1,9 @@
+---
+name: status-report
+description: 'Use when the user asks the PO for a status report; gives the sources and the report format.'
+user-invocable: false
+---
+
 # Status report ("give me a status report")
 
 Read the board (tracker: list-open) and `git log --oneline -10 <default>`

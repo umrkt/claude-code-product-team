@@ -1,3 +1,9 @@
+---
+name: qa-checks
+description: 'Use when QA verifies a task branch: the checks QA applies (commands, real samples, negative paths, output types) and how to report them.'
+user-invocable: false
+---
+
 # QA checks
 
 Apply what fits the task. Report each check with the command and result.

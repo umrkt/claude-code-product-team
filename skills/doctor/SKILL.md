@@ -25,14 +25,15 @@ what is not, with the exact fix. Speak the chat language from `AGENTS.md`
 - Run every check, even after a failure, so the user sees everything that
   needs fixing in one report.
 
-## Plugin files
+## Skills to load
 
-These paths are resolved here; read them with Read as written:
+The tracker adapters and the stack table are hidden skills of this plugin;
+load them with the Skill tool (never look for them as files):
 
-- Tracker adapters: `${CLAUDE_PLUGIN_ROOT}/trackers/github-gh.md`,
-  `gitlab-glab.md`, `jira-twg.md` in that directory.
-- Known stacks (allow rules per stack):
-  `${CLAUDE_PLUGIN_ROOT}/skills/init/stacks.md`.
+- Tracker adapters: `product-team:tracker-github-gh`,
+  `product-team:tracker-gitlab-glab`, `product-team:tracker-jira-twg`
+  (`Adapter: github-gh` → `product-team:tracker-github-gh`).
+- Known stacks (allow rules per stack): `product-team:stacks`.
 
 ## 0. Is the project set up?
 
@@ -42,8 +43,8 @@ not set up for the product team, tell the user to run `/product-team:init`,
 and end with `NOT READY`.
 
 Otherwise take from the block: `Default branch`, the `Tracker` lines, the
-`Commands`. Read the adapter `Adapter:` names (a built-in one from "Plugin
-files", or the project's `docs/product/tracker.md`) and
+`Commands`. Load the adapter `Adapter:` names (a built-in one as its skill from
+"Skills to load", or read the project's `docs/product/tracker.md`) and read
 `.claude/settings.json`.
 
 ## Checks, in this order
@@ -141,7 +142,7 @@ Matching:
 - A missing rule is one line per command:
   `FAIL — allowlist: <name> command — <command> matches no allow rule; add
   Bash(<tool> *) to permissions.allow in .claude/settings.json` (take the
-  rule from the stack's row in `stacks.md`, e.g. `Bash(npm *)`). Settings
+  rule from the stack's row in `product-team:stacks`, e.g. `Bash(npm *)`). Settings
   edits are denied to agents: the user applies it, or re-runs
   `/product-team:init`, which shows the merged file.
 - A command matching a deny rule: `FAIL` naming the command and the rule.

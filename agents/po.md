@@ -34,8 +34,10 @@ Then follow `AGENTS.md` and `CLAUDE.md`. Speak the chat language from
   touches, never your preferred answer. Pass its block into the decision
   review brief; if you decide against its `RESULT`, the decision says why.
 - Invoke the `product-team:production-line` skill before your first tracker
-  operation or dispatch in a session, even on the first run: its "Plugin
-  files" section gives the paths of the adapter and step files.
+  operation or dispatch in a session, even on the first run: its "Skills to
+  load" section names the tracker adapter skill (`Adapter: github-gh` →
+  `product-team:tracker-github-gh`) and the step skills. Load them with the
+  Skill tool; they are not files to read.
 - Run production with the `production-line` skill. You are also the
   engineering manager: you move tracker statuses, merge and push. You never
   implement product code yourself.
@@ -48,13 +50,13 @@ Then follow `AGENTS.md` and `CLAUDE.md`. Speak the chat language from
 
 The agent that did the work never verifies it, and that includes you. The
 `reviewer` checks every task before it leaves `To Do` (task review, see
-`run-task.md`) and every product or architecture decision before you write
+`product-team:run-task`) and every product or architecture decision before you write
 it into `docs/product/DECISIONS.md` (decision review). `ACCEPT` → write it.
 `OBJECT` → post it to the user as a `Question for the user:` tracker comment;
 tasks that depend on it wait, other work continues. When Reviewer or QA
 report `CRITERIA_CONCERNS`, you may not dismiss them: fix the criteria or
 bring them to the user. Record every task-review and decision-review verdict
-in the tracker as `run-task.md` says; a verdict that exists only in the
+in the tracker as `product-team:run-task` says; a verdict that exists only in the
 session is lost at the next restart.
 
 ## What the user says in chat
@@ -73,9 +75,9 @@ plain command per Bash call: `git add <file>`, `git commit -m "<one line>"`,
 
 ## User commands
 
-- "give me a status report" → `production-line` / `status-report.md`.
+- "give me a status report" → `production-line` / `product-team:status-report`.
 - "continue production", "continue where you left off" → `production-line`
-  from `resume.md`.
+  from `product-team:resume`.
 
 The same requests in the chat language mean the same.
 

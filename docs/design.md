@@ -24,9 +24,15 @@ copying files and editing placeholders.
   separate agents, and Reviewer and QA do not see the Developer's own
   account of the work. The PO's own tasks and decisions are checked by the
   Reviewer too.
-- **Short entry point, step files on demand.** `SKILL.md` holds the flow and
-  stop rules; each step (`resume`, `run-task`, `release`, ...) is a file the
-  PO reads when it gets there.
+- **Short entry point, steps on demand.** The `production-line` skill holds
+  the flow and stop rules; each step (`resume`, `run-task`, `release`, ...)
+  is a hidden skill the PO loads when it gets there.
+- **Plugin files load as skills.** Everything an agent needs from the
+  plugin (steps, tracker adapters, the stack table, init's templates) is a
+  skill body loaded with the Skill tool, never a Read of a path under the
+  plugin root: with `permissions.blockReadsOutsideWorkingDirectories` the
+  Read tool refuses everything outside the project, and the plugin is
+  installed outside it.
 - **The tracker and git are the only state.** No ledger, no database. A new
   session reconciles the board with git and continues.
 
@@ -100,12 +106,14 @@ project scope, and the PO refuses to work in a repository without the
 
 ## Tracker adapters
 
-Step files name tracker operations (`auth-check`, `list-open`, `read`,
+Steps name tracker operations (`auth-check`, `list-open`, `read`,
 `move`, `comment`, `create`, `edit`, `mark-blocked-by`, `close`, `setup`,
-`protection-check`) instead of commands. Each adapter in `trackers/` gives
+`protection-check`) instead of commands. Each adapter skill
+(`tracker-github-gh`, `tracker-gitlab-glab`, `tracker-jira-twg`; the skill
+for `Adapter: <name>` is `tracker-<name>`) gives
 one literal single-line command per operation, plus the status mapping,
 board order, blocked-by convention, key form, setup, allow rules and error
-handling. `trackers/ADAPTER.md` is the contract.
+handling. The `tracker-adapter` skill is the contract.
 
 - GitHub (`gh`) and GitLab (`glab`): plain `status:*` labels for the four
   middle statuses, no label for `To Do`, closed for `Done`.

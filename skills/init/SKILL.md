@@ -25,18 +25,18 @@ one).
 - Never assume the default branch is `main`: detect it.
 - Existing files are merged, never replaced (see "Merging").
 
-## Plugin files
+## Skills to load
 
-These paths are resolved here; read them with Read as written:
+The templates, the stack table and the tracker adapters are hidden skills
+of this plugin; load each with the Skill tool when you need it (never look
+for them as files):
 
-- Templates: `${CLAUDE_PLUGIN_ROOT}/skills/init/templates/AGENTS.md`,
-  `CLAUDE.md`, `DECISIONS.md` and `settings.json` in that directory.
-- Known stacks: `${CLAUDE_PLUGIN_ROOT}/skills/init/stacks.md`.
-- This plugin's manifest: `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`
-  (its `version` gives `<PLUGIN_REF>`, see "Settings").
-- Tracker adapters: `${CLAUDE_PLUGIN_ROOT}/trackers/github-gh.md`,
-  `gitlab-glab.md`, `jira-twg.md`, and the contract `ADAPTER.md` in that
-  directory.
+- Templates: `product-team:init-templates` (`AGENTS.md`, `CLAUDE.md`,
+  `docs/product/DECISIONS.md`, `.claude/settings.json`).
+- Known stacks: `product-team:stacks`.
+- Tracker adapters: `product-team:tracker-github-gh`,
+  `product-team:tracker-gitlab-glab`, `product-team:tracker-jira-twg`, and
+  the contract `product-team:tracker-adapter`.
 
 ## How the run goes
 
@@ -98,7 +98,7 @@ check is then "not checked".
 
 ## 2. Stack
 
-Read `stacks.md` and look for its marker files in the repository root.
+Load the `product-team:stacks` skill and look for its marker files in the repository root.
 Propose Build, Test and Format check exactly as it says, reading the
 project's own scripts (e.g. the `scripts` of `package.json`). Ask only
 what detection cannot settle.
@@ -108,7 +108,7 @@ Format check and Run product are `pending`, and you tell the user that the
 PO's first task will be the project skeleton: the stack chosen with the
 user, then the build, test and format commands working. For the allow
 rules, take the stack from `docs/product/DECISIONS.md` if a stack decision
-is recorded there; otherwise ask which `stacks.md` row the project will use
+is recorded there; otherwise ask which `product-team:stacks` row the project will use
 ("not decided yet" is a valid answer: then no stack rules are added).
 Propose that row's allow rules while the commands stay `pending`. Once the
 PO's stack decision is accepted, it asks the user to re-run
@@ -131,10 +131,11 @@ commands into `AGENTS.md` itself.
 | anything else | ask | |
 
 The user may choose another: Jira (`jira-twg`: ask `Site`, `Key`, `Board`)
-or any other tracker (follow "Custom adapter" in `ADAPTER.md`; it becomes
+or any other tracker (follow "Custom adapter" in the
+`product-team:tracker-adapter` skill; it becomes
 `Adapter: docs/product/tracker.md`).
 
-Read the chosen adapter. Find its CLI with `command -v gh` (`glab`, `twg`):
+Load the chosen adapter's skill (`product-team:tracker-<adapter>`). Find its CLI with `command -v gh` (`glab`, `twg`):
 
 - Not found → blocker (wait): the CLI is missing; name its official install
   page; never install it yourself.
@@ -192,7 +193,7 @@ push is the user's step after the commit.
 
 Files:
 
-- `AGENTS.md`: the template's block filled in (only the tracker lines of
+- `AGENTS.md`: the `AGENTS.md` template's block filled in (only the tracker lines of
   the chosen adapter), plus `## Specialists` and `## Team rules` when the
   file does not have them.
 - `CLAUDE.md`: the template's block.
@@ -245,9 +246,9 @@ remove the user's lines. If both are there, `.gitignore` is not changed.
 
 ## Settings
 
-Start from `templates/settings.json` and add to `permissions.allow`:
+Start from the `.claude/settings.json` template and add to `permissions.allow`:
 
-- the stack rules from `stacks.md`;
+- the stack rules from `product-team:stacks`;
 - the chosen adapter's "Allowlist rules", written literally (Jira:
   `Bash(<absolute CLI path> *)`);
 - for Jira on a GitHub `origin`: `Bash(gh api repos/*)` and
@@ -266,10 +267,14 @@ there is none, leave `extraKnownMarketplaces` out and keep
 marketplace repository `<value>` is not a plain GitHub `owner/name`, write
 nothing, and ask the user to check where they installed the plugin from.
 
-Fill `<PLUGIN_REF>` with `v` followed by the `version` field of this
-plugin's manifest (path under "Plugin files"), e.g. `v0.1.0`: teammates get
-the released version, not whatever is on the default branch, and a release
-only bumps `plugin.json`. During detection (before the first message),
+Fill `<PLUGIN_REF>` with `v` followed by this plugin's installed version,
+e.g. `v0.1.0`: teammates get the released version, not whatever is on the
+default branch, and a release only bumps `plugin.json`. Run
+`claude plugin list --json` (one plain command) and take the `version` of
+the entry whose `id` is `product-team@product-team-plugins` (installed
+under another marketplace name: the entry whose `id` starts with
+`product-team@`). If the command fails or no entry matches, ask the user
+for the version (under **Questions**) and say why. During detection (before the first message),
 check the tag exists with
 `git ls-remote --tags https://github.com/<PLUGIN_REPO>.git v<version>`
 (read-only; never create a tag). If it prints nothing, or the repository

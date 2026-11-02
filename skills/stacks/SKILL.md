@@ -1,3 +1,9 @@
+---
+name: stacks
+description: 'Use when init or doctor needs the known stacks: marker files, Build/Test/Format check commands and permissions.allow rules per stack; QA uses it for Gradle and Maven worktree commands.'
+user-invocable: false
+---
+
 # Known stacks
 
 `init` reads this table to propose the Build, Test and Format check

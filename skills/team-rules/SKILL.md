@@ -46,8 +46,8 @@ The tracker named in `AGENTS.md` and git are the only state.
   plan beside an implementation: the next one starts only after the earlier
   one is released to the default branch. The PO does not bend this for speed.
 - Retro every 15 tasks that reach `Done`. When one is due, no new task
-  starts. Procedure, questions and results: the `production-line` skill's
-  `retro.md`; retro files go in `docs/product/retros/`.
+  starts. Procedure, questions and results: the `product-team:retro`
+  skill; retro files go in `docs/product/retros/`.
 - Bash commands must match the allowlist in `.claude/settings.json`, or the
   user gets a permission prompt. One plain command per Bash call, starting
   with the program name: no `VAR=value` prefixes, no `;`, `&&`, `|`, `$?`,

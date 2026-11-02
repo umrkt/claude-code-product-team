@@ -1,9 +1,16 @@
+---
+name: tracker-adapter
+description: 'Use when the PO or init needs the tracker adapter contract: operation names, command rules, task content, comment prefixes, or how to write a custom adapter for another tracker.'
+user-invocable: false
+---
+
 # Tracker adapter contract
 
 A tracker adapter tells the PO how to run each tracker operation the
-`production-line` step files name ("tracker: <operation>"). The built-in
-adapters are `github-gh.md`, `gitlab-glab.md` and `jira-twg.md` next to this
-file. `AGENTS.md` names the adapter (`Adapter:`) and holds its values in the
+`production-line` steps name ("tracker: <operation>"). The built-in
+adapters are the skills `product-team:tracker-github-gh`,
+`product-team:tracker-gitlab-glab` and `product-team:tracker-jira-twg`
+(`Adapter: github-gh` → `product-team:tracker-github-gh`). `AGENTS.md` names the adapter (`Adapter:`) and holds its values in the
 `Tracker` section (`Repo`, `Project`, `Host`, `Site`, `Key`, `Board`, `CLI`).
 
 ## Sections
@@ -41,7 +48,7 @@ Every adapter has these sections, in this order:
 | `setup` | Creates the statuses or labels the mapping needs. |
 | `protection-check` | Tells whether the default branch rejects a direct push. |
 
-`edit` is used by `run-task.md` ("revise the task in the tracker"); it was
+`edit` is used by `product-team:run-task` ("revise the task in the tracker"); it was
 not in the first operation list.
 
 ## Command rules
@@ -85,8 +92,8 @@ user's account, so this prefix is the only way to tell who said what:
   review verdicts, so they survive the session.
 - `[User]`: a decision the user made.
 
-These comment openings carry meaning that `resume.md`, `status-report.md`
-and `retro.md` search for:
+These comment openings carry meaning that `product-team:resume`, `product-team:status-report`
+and `product-team:retro` search for:
 
 - `Criteria changed: <what>`: the acceptance criteria were revised; a new
   task review is due.

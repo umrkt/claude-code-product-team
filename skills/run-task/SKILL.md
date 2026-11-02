@@ -1,3 +1,9 @@
+---
+name: run-task
+description: 'Use when the PO runs one tracker task through the production line: task review, Developer, Review and QA dispatches, status moves, fix rounds and decision review.'
+user-invocable: false
+---
+
 # Run one task
 
 Each worker ends with a hand-back block (`RESULT`, `BRANCH`, `WORKTREE`,
@@ -16,9 +22,9 @@ hand-off below).
 
 **Blind hand-off.** Reviewer and QA briefs contain only: task key,
 acceptance criteria, branch, worktree, commit, and shared team knowledge
-(user decisions, known environment limits, accepted PO decisions). QA briefs
-also name the `qa-checks.md` path given in `SKILL.md` ("Plugin files"). Never
-pass the Developer's SUMMARY or claims ("tests pass", "I fixed X") to
+(user decisions, known environment limits, accepted PO decisions). QA has
+the `product-team:qa-checks` skill preloaded; the brief does not name it.
+Never pass the Developer's SUMMARY or claims ("tests pass", "I fixed X") to
 Reviewer or QA; they find out for themselves. You may name areas to look
 at, as questions, not as claims.
 
@@ -125,7 +131,7 @@ is work on the task: it counts for the file-overlap rule.
    worker; otherwise stop and report. QA `PASS` → dispatch every QA
    specialist that applies, one at a time, all of them before any send-back.
    QA and every applicable QA specialist `PASS` →
-   move to `Waiting For Release` and continue with `release.md`.
+   move to `Waiting For Release` and continue with `product-team:release`.
 
 Count distinct approaches per problem across fix loops. After five without
 success, stop and report what was tried.

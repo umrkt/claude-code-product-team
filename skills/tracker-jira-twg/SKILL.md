@@ -1,6 +1,12 @@
+---
+name: tracker-jira-twg
+description: 'Use when the project tracker is Jira (Adapter: jira-twg in AGENTS.md) and a tracker operation must run: the exact twg command per operation and its error handling.'
+user-invocable: false
+---
+
 # Jira via twg
 
-Follows `ADAPTER.md` (command rules, task content, comment prefixes). Values
+Follows the `product-team:tracker-adapter` skill (command rules, task content, comment prefixes). Values
 come from the `Tracker` section of `AGENTS.md`: `<CLI>` is `CLI:` (absolute
 path of `twg`), `<Site>` is `Site:`, `<Key>` is the project key `Key:`,
 `<Board>` is `Board:`. `<ISSUE>` is one work item key such as `ACME-12`.
@@ -28,8 +34,8 @@ mapping". To see the transitions Jira offers, run the same command without
 
 `protection-check`: Jira does not know the git host. Look at the `origin`
 remote (`git remote get-url origin`): on github.com run the
-`protection-check` from `github-gh.md`, on a GitLab host the one from
-`gitlab-glab.md`, if that CLI is installed and logged in. Otherwise ask the
+`protection-check` from the `product-team:tracker-github-gh` skill, on a
+GitLab host the one from `product-team:tracker-gitlab-glab`, if that CLI is installed and logged in. Otherwise ask the
 user whether the default branch accepts a direct push. (`git push
 --dry-run` cannot tell: it never sends the update, so the server's
 protection rules never run.)

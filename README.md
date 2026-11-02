@@ -238,8 +238,8 @@ collected in the next report.
 You log the CLI in yourself (`! gh auth login`); no agent ever logs in.
 
 **Another tracker.** Choose it in `init`. The PO reads that CLI's `--help`,
-fills in the adapter contract ([trackers/ADAPTER.md](trackers/ADAPTER.md))
-in `docs/product/tracker.md`, and shows it to you. It is used only after you
+fills in the adapter contract
+([skills/tracker-adapter/SKILL.md](skills/tracker-adapter/SKILL.md)) in `docs/product/tracker.md`, and shows it to you. It is used only after you
 approve it; `doctor` then checks it like a built-in one. The team never
 improvises tracker commands at run time: unwritten commands do not match the
 allowlist and workers stall on prompts you never see.
@@ -332,16 +332,28 @@ managed settings or a `PreToolUse` hook, not from this agent-visible file.
 settings.json                makes the PO the main agent
 agents/                      po, developer, reviewer, qa, researcher
 skills/
-  init/                      /product-team:init setup wizard, stack table, templates
+  init/                      /product-team:init setup wizard
+  init-templates/            files init writes (AGENTS.md, CLAUDE.md, DECISIONS.md, settings)
+  stacks/                    known stacks: commands and allow rules
   doctor/                    /product-team:doctor read-only check
-  production-line/           flow, resume, run-task, qa-checks, release, status report, retro
+  production-line/           flow and stop rules (the PO's entry skill)
+  resume/ run-task/ release/ status-report/ retro/
+                             production-line steps, loaded when reached
+  qa-checks/                 what QA checks, preloaded into QA
   team-rules/                shared working agreement, preloaded into the workers
-trackers/                    adapter contract and the GitHub, GitLab and Jira adapters
+  tracker-adapter/           tracker adapter contract
+  tracker-github-gh/ tracker-gitlab-glab/ tracker-jira-twg/
+                             the GitHub, GitLab and Jira adapters
 docs/
   design.md                  why it is built this way
   lessons.md                 rules learned in production
   specialists.md             adding your own Review or QA checkers
 ```
+
+Everything except `init` and `doctor` is a hidden skill (`user-invocable:
+false`) that agents load with the Skill tool, so nothing depends on reading
+files under the plugin's install folder (which
+`permissions.blockReadsOutsideWorkingDirectories` refuses).
 
 The plugin owns the agents, skills and adapters; they upgrade with it. The
 project owns what `init` writes (`AGENTS.md`, `CLAUDE.md`,
@@ -351,7 +363,8 @@ later.
 ## Releasing a new version
 
 For plugin maintainers. Projects pin the marketplace to the tag `v<version>`,
-where `init` takes `<version>` from `.claude-plugin/plugin.json`.
+where `init` takes `<version>` from the installed plugin
+(`claude plugin list --json`), which comes from `.claude-plugin/plugin.json`.
 
 1. Bump `version` in `.claude-plugin/plugin.json`.
 2. Commit it.

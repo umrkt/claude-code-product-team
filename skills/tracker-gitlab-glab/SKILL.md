@@ -1,3 +1,9 @@
+---
+name: tracker-gitlab-glab
+description: 'Use when the project tracker is GitLab Issues (Adapter: gitlab-glab in AGENTS.md) and a tracker operation must run: the exact glab command per operation and its error handling.'
+user-invocable: false
+---
+
 # GitLab Issues via glab
 
 > Written from the official `glab` documentation
@@ -5,7 +11,7 @@
 > machine: verified by doctor at first use. If a flag is rejected, follow
 > "Errors" below and report the difference.
 
-Follows `ADAPTER.md` (command rules, task content, comment prefixes). Values
+Follows the `product-team:tracker-adapter` skill (command rules, task content, comment prefixes). Values
 come from the `Tracker` section of `AGENTS.md`: `<Project>` is `Project:`
 (`group/name`, subgroups included). `<N>` is the issue IID without `#`.
 Write each command literally on one line.

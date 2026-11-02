@@ -1,3 +1,9 @@
+---
+name: retro
+description: 'Use when a retro is due (every 15 tasks Done since the last one): gather the data, hold the retro with the user and record it.'
+user-invocable: false
+---
+
 # Retrospectives
 
 A retro looks back over a batch of finished tasks and decides what the team
@@ -15,7 +21,7 @@ Count the release merges since the last task the previous retro covers:
 `git log --oneline --merges --grep '<key pattern>' <its merge sha>..<default branch>`,
 where `<key pattern>` is `^#[0-9][0-9]*: ` for GitHub and GitLab and
 `^<Key>-[0-9][0-9]*: ` for Jira, so only release merges count (every
-release is one `<KEY>: <summary>` merge, see `release.md`; for the first
+release is one `<KEY>: <summary>` merge, see `product-team:release`; for the first
 retro, drop the range and count all of them).
 Each retro file records the last task it covers, so the next count starts
 after it.
