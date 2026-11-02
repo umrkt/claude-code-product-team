@@ -38,7 +38,7 @@
       "source": {
         "source": "github",
         "repo": "<PLUGIN_REPO>",
-        "ref": "v0.1.0"
+        "ref": "<PLUGIN_REF>"
       }
     }
   },

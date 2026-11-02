@@ -32,6 +32,8 @@ These paths are resolved here; read them with Read as written:
 - Templates: `${CLAUDE_PLUGIN_ROOT}/skills/init/templates/AGENTS.md`,
   `CLAUDE.md`, `DECISIONS.md` and `settings.json` in that directory.
 - Known stacks: `${CLAUDE_PLUGIN_ROOT}/skills/init/stacks.md`.
+- This plugin's manifest: `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`
+  (its `version` gives `<PLUGIN_REF>`, see "Settings").
 - Tracker adapters: `${CLAUDE_PLUGIN_ROOT}/trackers/github-gh.md`,
   `gitlab-glab.md`, `jira-twg.md`, and the contract `ADAPTER.md` in that
   directory.
@@ -239,8 +241,18 @@ there is none, leave `extraKnownMarketplaces` out and keep
 (one owner, one name, nothing else). If it does not, **stop**: say the
 marketplace repository `<value>` is not a plain GitHub `owner/name`, write
 nothing, and ask the user to check where they installed the plugin from.
-Keep the template's `"ref": "v0.1.0"`: teammates get the released version,
-not whatever is on the default branch.
+
+Fill `<PLUGIN_REF>` with `v` followed by the `version` field of this
+plugin's manifest (path under "Plugin files"), e.g. `v0.1.0`: teammates get
+the released version, not whatever is on the default branch, and a release
+only bumps `plugin.json`. During detection (before the first message),
+check the tag exists with
+`git ls-remote --tags https://github.com/<PLUGIN_REPO>.git v<version>`
+(read-only; never create a tag). If it prints nothing, or the repository
+cannot be reached, still write the ref, and say under **Found** that
+teammates cannot install the plugin from the project settings until tag
+`v<version>` is pushed to `<PLUGIN_REPO>`. When `extraKnownMarketplaces`
+is left out, skip the ref and the check.
 
 Merge into an existing `.claude/settings.json`: keep every key, allow rule
 and deny rule the user has, add the missing ones (no duplicates), keep the
