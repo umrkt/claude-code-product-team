@@ -402,6 +402,35 @@ PO decides, and the Reviewer's decision review checks the decision.
 - `team-rules` "Team" lists the Researcher. `init`'s allow rules already
   include `WebSearch` and `WebFetch`.
 
+### Plugin files load as skills (added with the user, 2026-11-02)
+
+Found in the end-to-end run: with the user setting
+`permissions.blockReadsOutsideWorkingDirectories: true`, the Read tool
+refuses every file under the plugin root (it is outside the project, at
+`~/.claude/plugins/cache/.../<version>/` or the marketplace source folder),
+so the PO could not read adapters or step files. Skill bodies still load
+through the Skill tool. The user chose: no manual step for anyone, so every
+plugin file an agent needs is a skill body, never a Read of
+`${CLAUDE_PLUGIN_ROOT}/...`.
+
+- Production-line step files become hidden skills (`user-invocable:
+  false`): `product-team:run-task`, `resume`, `release`, `status-report`,
+  `retro`, `qa-checks`. `production-line` stays the entry skill and names
+  them.
+- Tracker adapters become hidden skills `product-team:tracker-github-gh`,
+  `tracker-gitlab-glab`, `tracker-jira-twg`, and the contract
+  `tracker-adapter`. `AGENTS.md` keeps `Adapter: github-gh`; the skill name
+  is `tracker-<adapter>`. A custom adapter for another tracker stays a file
+  in the project (readable).
+- `stacks.md` becomes hidden skill `product-team:stacks`; init's templates
+  become hidden skill `product-team:init-templates`.
+- The plugin version that init writes as the marketplace ref is written in
+  the init skill body; the release checklist bumps it with `plugin.json`.
+- Subagents get the skills they need by `skills:` preload (verified for
+  subagents in the spike) — QA preloads `qa-checks`.
+- No agent or skill text tells anyone to Read a plugin path; nothing uses
+  `${CLAUDE_PLUGIN_ROOT}`.
+
 ### Permissions written by `init`
 
 Allow: `git`, the stack's tools, the tracker CLI, `python3`, `WebFetch`,

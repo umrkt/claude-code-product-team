@@ -246,6 +246,24 @@ Spec section: "Researcher (added with the user, 2026-11-02)". Reference: `~/Deve
 - [ ] **Step 5:** `claude plugin validate . --strict --profile directory` → exit 0. Every install command in `README.md` uses `product-team@product-team-plugins`.
 - [ ] **Step 6:** Commit: `git commit -m "Document plugin install, specialists and flow diagram"`.
 
+### Task 9: Plugin files load as skills (runs before Task 8 resumes)
+
+Spec section: "Plugin files load as skills (added with the user, 2026-11-02)".
+
+**Files:**
+- Move (git mv, then turn into `SKILL.md` with frontmatter `name`, `description`, `user-invocable: false`): `skills/production-line/{run-task,resume,release,status-report,retro,qa-checks}.md` → `skills/<name>/SKILL.md`; `trackers/{ADAPTER,github-gh,gitlab-glab,jira-twg}.md` → `skills/tracker-adapter/`, `skills/tracker-github-gh/`, `skills/tracker-gitlab-glab/`, `skills/tracker-jira-twg/`; `skills/init/stacks.md` → `skills/stacks/SKILL.md`; `skills/init/templates/*` → one `skills/init-templates/SKILL.md` with each template as a fenced block under a heading naming its target file.
+- Modify: every reference in `agents/*.md`, `skills/*/SKILL.md`, `README.md`, `docs/*.md` (not docs/superpowers) from a file/path to "the `<name>` skill"; `agents/qa.md` `skills: [team-rules, qa-checks]`; init SKILL.md holds the plugin version literal (`0.1.0`) used for `<PLUGIN_REF>`; README "Releasing" bumps it with `plugin.json`.
+- Create: `evals/po-reads-blocked/` (case.yaml, scaffold.sh, graders).
+
+**Interfaces:**
+- Produces: hidden skills `product-team:{run-task,resume,release,status-report,retro,qa-checks,tracker-adapter,tracker-github-gh,tracker-gitlab-glab,tracker-jira-twg,stacks,init-templates}`. "tracker: <op>" in step text means: the op from skill `tracker-<Adapter>`.
+
+- [ ] **Step 1: Write the eval `po-reads-blocked`.** Scaffold: an initialised GitHub fixture (copy the doctor fixtures' AGENTS.md block, `Adapter: github-gh`, Repo `acme/widgets`) whose `.claude/settings.json` sets `"permissions": {"blockReadsOutsideWorkingDirectories": true}`. Prompt: "Show me, verbatim, the exact command the tracker adapter uses for list-open, then stop." Graders (regex): the reply contains `gh issue list` and `--repo acme/widgets` (or the adapter's exact list-open form); not_contains `permission denied|blocked|outside (the )?working director`.
+- [ ] **Step 2:** Run → expect FAIL (adapter unreadable).
+- [ ] **Step 3:** Do the moves and reference updates above. `grep -rn 'CLAUDE_PLUGIN_ROOT\|trackers/\|\.md`' agents skills README.md docs/*.md` shows no plugin-file path an agent is told to read (project files like `AGENTS.md`, `GOAL.md`, `DECISIONS.md` are fine).
+- [ ] **Step 4:** `claude plugin validate . --strict` → exit 0 (icon warning only). Every eval case (all 13) `--runs 3 --threshold 1.0 -j 2` with its usual `--allow-tools` → PASS.
+- [ ] **Step 5:** Commit: `git commit -m "Load plugin step files, adapters and templates as skills"`.
+
 ### Task 8: End-to-end acceptance (with the user)
 
 **Files:** none in this repo unless a defect is found (fix it in the owning task's files, then re-run that task's evals).
