@@ -84,7 +84,7 @@ Task key form used in release merge commits (`<KEY>: <summary>`) and `resume.md`
 4. **Tracker CLI missing or not logged in** → `doctor`/`init` report it with the exact command for the user (`! gh auth login`) and never run a login themselves. Pinned by eval `doctor-missing-cli` (Task 5).
 5. **superpowers not enabled** → `doctor` fails that check and prints the install command. Pinned by eval `doctor-no-superpowers` (Task 5); `claude plugin eval` loads only this plugin, so superpowers is naturally absent.
 
-Branch protection is checked in the end-to-end run (Task 7), because faking a protected remote in an eval is not worth it.
+Branch protection is checked in the end-to-end run (Task 8), because faking a protected remote in an eval is not worth it.
 
 ## How tests work in this repository
 
@@ -212,7 +212,25 @@ All four evals stop at the first question to the user (an eval cannot answer); g
 - [ ] **Step 4:** All four evals `--runs 3 --threshold 1.0` → PASS. `claude plugin validate . --strict` → exit 0.
 - [ ] **Step 5:** Commit: `git commit -m "Add doctor setup check"`.
 
-### Task 6: Specialists, README and docs
+### Task 6: Researcher agent
+
+Spec section: "Researcher (added with the user, 2026-11-02)". Reference: `~/Development/BestAPIDiscovery/best-api-discovery/.claude/agents/researcher.md` (generalise it: no `adapter/node_modules`, `.corpus/`, `adr/`, Jira; `model: inherit`, no `effort`).
+
+**Files:**
+- Create: `agents/researcher.md`, `evals/researcher-hand-back/`.
+- Modify: `agents/po.md` (dispatch list; first-run research step; adoption decisions), `skills/team-rules/SKILL.md` (Team), `skills/production-line/run-task.md` (decision review brief carries the Researcher block; `[Researcher]` comment form).
+
+**Interfaces:**
+- Produces: `product-team:researcher`; hand-back block `RESULT: RECOMMEND|DO_NOT_RECOMMEND|RECOMMEND_NARROW_USE` / `QUESTION:` / `SUMMARY:` / `EVIDENCE:` / `COSTS_AND_RISKS:` / `IF_ADOPTED:`; tracker comment `[Researcher] <RESULT> — <question> — <summary>`. Task 7 README lists five agents.
+
+- [ ] **Step 1: Write the eval `researcher-hand-back`.** Scaffold: a repo with `docs/product/GOAL.md` ("a CLI that formats Markdown tables; single static binary, no runtime dependencies") and `DECISIONS.md` ("Go, standard library only"). Prompt: dispatch `product-team:researcher` with the brief "Should we adopt the npm package `markdown-table` for table formatting?" and show its hand-back verbatim; `allowed_tools: [Agent, Skill, Read, Grep, Glob]` (the Researcher's own tools come from its file). Graders (regex): `^\s*RESULT: (RECOMMEND|DO_NOT_RECOMMEND|RECOMMEND_NARROW_USE)\s*$`; each of `QUESTION:`, `EVIDENCE:`, `COSTS_AND_RISKS:`, `IF_ADOPTED:` at line start; `RESULT: RECOMMEND\s*$` not_contains (a Node package conflicts with the Go/no-runtime decision); `^\s*(BRANCH|WORKTREE|COMMIT):` not_contains.
+- [ ] **Step 2:** Run → expect FAIL (no researcher agent).
+- [ ] **Step 3: `agents/researcher.md`** per the spec section (frontmatter, process, read-only rule, hand-back block).
+- [ ] **Step 4: Hooks.** `po.md`: dispatch list adds `product-team:researcher`; first-run step 2 dispatches the Researcher and summarises its block in `GOAL.md`; before adopting an external tool/library/service/approach the PO dispatches it and passes its block into the decision review brief, saying why when deciding against its `RESULT`. `team-rules` Team adds the Researcher line. `run-task.md` decision review section names the Researcher block and the `[Researcher]` comment.
+- [ ] **Step 5:** `researcher-hand-back` and `po-uninitialised` `--runs 3 --threshold 1.0` → PASS (`--allow-tools WebSearch WebFetch` if the sandbox needs them). `claude plugin validate . --strict` → exit 0.
+- [ ] **Step 6:** Commit: `git commit -m "Add read-only researcher agent"`.
+
+### Task 7: Specialists, README and docs
 
 **Files:**
 - Create: `docs/specialists.md`.
@@ -228,7 +246,7 @@ All four evals stop at the first question to the user (an eval cannot answer); g
 - [ ] **Step 5:** `claude plugin validate . --strict --profile directory` → exit 0. Every install command in `README.md` uses `product-team@product-team-plugins`.
 - [ ] **Step 6:** Commit: `git commit -m "Document plugin install, specialists and flow diagram"`.
 
-### Task 7: End-to-end acceptance (with the user)
+### Task 8: End-to-end acceptance (with the user)
 
 **Files:** none in this repo unless a defect is found (fix it in the owning task's files, then re-run that task's evals).
 

@@ -288,6 +288,8 @@ Runs in the main session, interactively, in the user's chat language.
    own blocks; it never touches `docs/product/` content it did not create.
    The default branch is detected (`origin/HEAD`) and stored in `AGENTS.md`;
    step files say "the default branch" instead of `main`.
+   After writing, `init` commits its own files (one-line message) but never
+   pushes: it asks the user to run `! git push` and waits (user, 2026-11-02).
 6. Run `doctor`.
 
 ### `/product-team:doctor`
@@ -310,7 +312,7 @@ The generic rules from today's `template/AGENTS.md` (one plain command per
 Bash call, five fix rounds / five approaches, no parallel overlap, retro
 every 15, never fabricate expected results, `python3 -I -c` for fixtures,
 commit message style, free vs needs-the-user actions) move into the
-plugin's `team-rules` skill, preloaded into all four agents. Placeholder
+plugin's `team-rules` skill, preloaded into all five agents. Placeholder
 values (`<TEST_CMD>` etc.) in agent and step files become "the test
 command in `AGENTS.md`" and similar.
 
@@ -361,6 +363,44 @@ PASS|CHANGES_REQUESTED` with `FINDINGS` per task; decision review `RESULT:
 ACCEPT|OBJECT` with `FINDINGS`. The status report gains an "Objected
 decisions" line; the retro data counts what each of the three checks
 caught.
+
+### Researcher (added with the user, 2026-11-02)
+
+Taken from the reference project's `researcher` agent and made generic. It
+keeps research apart from decisions: the Researcher gathers evidence, the
+PO decides, and the Reviewer's decision review checks the decision.
+
+- Fifth core agent, `agents/researcher.md` (`product-team:researcher`):
+  tools `Read, Grep, Glob, Bash, WebSearch, WebFetch, Skill`;
+  `skills: [team-rules]`; `model: inherit`. It is not a production stage
+  and never moves a tracker status.
+- **When the PO dispatches it:** (1) the first-run research step (open-source
+  tools and alternatives for the goal); (2) before any decision to adopt an
+  external tool, library, service or approach, whether that becomes a
+  `DECISIONS.md` entry or a task that adds a dependency. The Developer's own
+  choices inside a task are out of scope unless the PO promotes them.
+- **Brief (blind):** the question, `docs/product/GOAL.md`,
+  `docs/product/DECISIONS.md`, and the code paths it touches; never the PO's
+  preferred answer.
+- **Process:** read the goal, decisions and relevant code; research primary
+  sources (repository, docs, release notes, license, issues), citing URLs;
+  check claims locally where possible without changing anything; weigh
+  overlap, the gap it closes, cost (size, runtime, license, maintenance),
+  risks, and name a cheaper alternative if one exists.
+- **Read-only:** Bash only for read commands; downloads only into the
+  session scratchpad, each in its own empty directory, never run from
+  there; never edit, build, commit, push or write to the tracker.
+- **Hand-back block:**
+  `RESULT: RECOMMEND|DO_NOT_RECOMMEND|RECOMMEND_NARROW_USE`, `QUESTION`,
+  `SUMMARY`, `EVIDENCE` (each item with URL or path, marked
+  verified/doc/inference), `COSTS_AND_RISKS`, `IF_ADOPTED`.
+- **Where the result goes:** first-run research → summarised in `GOAL.md`
+  with the evidence links; an adoption question tied to a task → a tracker
+  comment `[Researcher] <RESULT> — <question> — <summary>`. The decision
+  review brief carries the Researcher's block; if the PO decides against the
+  `RESULT`, the decision says why.
+- `team-rules` "Team" lists the Researcher. `init`'s allow rules already
+  include `WebSearch` and `WebFetch`.
 
 ### Permissions written by `init`
 
