@@ -59,9 +59,13 @@ Run each as its own Bash call:
 - `git branch --show-current`: is the default branch. Fix:
   `git switch <default branch>`.
 - `git rev-parse <default branch>` and `git rev-parse origin/<default branch>`:
-  the same commit. If not, `git rev-list --count origin/<default branch>..<default branch>`
-  tells whether the local branch is ahead: then the fix is
-  "run `! git push origin <default branch>`". Do not fetch.
+  the same commit. If not, count both sides with
+  `git rev-list --count origin/<default branch>..<default branch>` (ahead)
+  and `git rev-list --count <default branch>..origin/<default branch>`
+  (behind). Fix: only ahead → "run `! git push origin <default branch>`";
+  only behind → "run `! git pull --ff-only`"; both (diverged) → "local and
+  `origin` have diverged; reconcile them yourself" (no command). Do not
+  fetch.
 
 If `git` itself cannot run (command not found, or an `xcrun` /
 `xcode-select` error), report one `FAIL — git — git cannot run here:
@@ -75,7 +79,10 @@ If `git` itself cannot run (command not found, or an `xcrun` /
   `FAIL — tracker CLI — <CLI> not found; install <tool> (<official install
   page>) or correct the CLI: line in AGENTS.md`. Then mark the other
   tracker checks `FAIL — ... — not checked: CLI missing` and go on.
-- **Auth.** Run the adapter's `auth-check` exactly, with the `CLI:` path.
+- **Auth.** Run the adapter's `auth-check` exactly as the adapter writes
+  it; replace `<CLI>` with the `CLI:` path only where the adapter uses
+  `<CLI>` (the `gh` and `glab` auth-checks are bare and must stay so, to
+  match their allow rules).
   Fails → `FAIL — tracker login — run ! <login command from the adapter's
   "Errors"> yourself, then run /product-team:doctor again`.
 - **Project reachable and statuses exist**, read-only:
@@ -88,7 +95,7 @@ If `git` itself cannot run (command not found, or an `xcrun` /
   - `jira-twg`: `<CLI> jira workitem query --site <Site> --jql 'project = <Key> ORDER BY rank ASC' --fields summary,status --limit 1`
     proves the project is reachable. If it returns a work item, run the
     adapter's `move` command without `--transition-id` on it: all six
-    statuses must be offered. With no work item yet: `PENDING — Jira
+    statuses must be offered. With no work item yet: `PENDING — tracker
     statuses — checked at the first task; follow the adapter's "Setup"`.
   - `docs/product/tracker.md`: its `auth-check` and its `list-open`.
 
@@ -99,17 +106,26 @@ For `Build`, `Test` and `Format check` from `AGENTS.md`, each its own check:
 - `pending` → `PENDING — <name> command — not set yet; the PO fills it in
   after the project skeleton is released, then run /product-team:doctor
   again`. A pending command is never `FAIL`.
-- Otherwise run it exactly as written. Exit 0 → `PASS`. Non-zero → `FAIL`
-  with the first error line. For the format check, a non-zero exit because
-  files need formatting is a `FAIL` too ("format the files, commit").
+- Otherwise run it exactly as written. Build and Test: exit 0 → `PASS`,
+  non-zero → `FAIL` with the first error line.
+- Format check must report nothing: exit 0 **and** no output → `PASS`.
+  A non-zero exit or any listed file (e.g. `gofmt -l .` prints files and
+  exits 0) → `FAIL` naming the files ("format the files, commit").
 - `Run product` is a description for QA; do not run it. `pending` is
   reported as `PENDING`, anything else is not checked.
 
 ### 4. Allowlist
 
 Read `permissions.allow` and `permissions.deny` of `.claude/settings.json`.
-A rule `Bash(<prefix> *)` or `Bash(<prefix>*)` matches a command that starts
-with `<prefix>`.
+Matching:
+
+- `Bash(<prefix> *)` and `Bash(<prefix>:*)` match `<prefix>` followed by a
+  space and anything (`Bash(npm *)` covers `npm test`, not `npmx`);
+  `Bash(<prefix>*)` matches any command starting with `<prefix>`.
+- A rule without `*` matches only that exact command; a bare `Bash` allow
+  matches every command.
+- A command with `&&`, `;` or `|` matches only if each part matches on its
+  own.
 
 - **Adapter rules:** every rule in the adapter's "Allowlist rules" is in
   `allow`, written literally (`<CLI>` as the absolute path). Jira on a
