@@ -71,7 +71,8 @@ because the diff changes. Dispatch it by its plain name. It gets the same
 blind brief as the core worker of that stage and must end with the same
 hand-back block. Review specialists run alongside `reviewer`; QA
 specialists run after `qa` returns `PASS`, one at a time, because they
-build in the same worktree. Specialists take no part in plan, task or
+build in the same worktree. Run every applicable QA specialist even when an
+earlier one fails, then send all findings back in one fix brief. Specialists take no part in plan, task or
 decision reviews. Treat each result like the core worker's: tracker:
 comment `[<name> · round n] <RESULT> — <findings>`, handle its
 `CRITERIA_CONCERNS` as in "Criteria concerns", and put its findings into
@@ -121,8 +122,9 @@ is work on the task: it counts for the file-overlap rule.
    with all the findings, then `Review` and `QA` again. `BLOCKED` from QA or
    a QA specialist → comment what is missing; if you can provide it (e.g. a
    download or a fixture file QA cannot write itself), do and re-run that
-   worker; otherwise stop and report. QA `PASS` → dispatch the QA
-   specialists that apply. QA and every applicable QA specialist `PASS` →
+   worker; otherwise stop and report. QA `PASS` → dispatch every QA
+   specialist that applies, one at a time, all of them before any send-back.
+   QA and every applicable QA specialist `PASS` →
    move to `Waiting For Release` and continue with `release.md`.
 
 Count distinct approaches per problem across fix loops. After five without

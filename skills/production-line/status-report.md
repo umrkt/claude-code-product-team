@@ -18,7 +18,8 @@ Questions / suggestions: <collected items>          | none
 ```
 
 Open questions: tracker: read each task that is not `Done` and list those
-with a `Question for the user:` comment that has no answer after it.
+with a `Question for the user:` comment that has no answer after it (an
+answer is a later `[User]` comment or a later comment with no role prefix).
 
 Mention any tracker/git reconciliation you made, and any worker that ran
 over 45 minutes. Do not change anything while reporting.

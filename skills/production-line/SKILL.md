@@ -21,8 +21,9 @@ files and workers cannot resolve them:
   (every QA brief names this path).
 - Built-in tracker adapters: `${CLAUDE_PLUGIN_ROOT}/trackers/<adapter>.md`.
 
-`developer`, `reviewer` and `qa` in these files are dispatched as
-`product-team:developer`, `product-team:reviewer` and `product-team:qa`.
+`developer`, `reviewer`, `qa` and `researcher` in these files are
+dispatched as `product-team:developer`, `product-team:reviewer`,
+`product-team:qa` and `product-team:researcher`.
 
 ## Flow
 
@@ -38,6 +39,14 @@ files and workers cannot resolve them:
 The tracker must always show the real status; the user tracks work from the
 board.
 
+## Push what you write
+
+Workers branch from `origin/<default branch>`. After writing anything in
+`docs/product/` (`GOAL.md`, `DECISIONS.md`, retros) or `AGENTS.md` (commands,
+`Team rules`), and before dispatching anything, run on the default branch,
+one plain command per Bash call: `git add <file>`,
+`git commit -m "<one line>"`, `git push origin <default branch>`.
+
 ## Stop rules
 
 Stop and report to the user (in their language) only when:
@@ -51,8 +60,9 @@ Stop and report to the user (in their language) only when:
 - a question blocks all remaining work.
 
 Collect non-blocking questions and suggestions for the report. Write each
-one as a tracker comment starting `Question for the user:` on the task it
-concerns, so it survives the session.
+one as a tracker comment on the task it concerns, role prefix first
+(`[PO] Question for the user: …`, as `ADAPTER.md` says), so it survives the
+session.
 
 ## Retro
 

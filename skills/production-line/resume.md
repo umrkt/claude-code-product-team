@@ -27,8 +27,10 @@ in the tracker's form (`ACME-12` for Jira, `#12` for GitHub and GitLab).
    - `In Development` → `git worktree remove <its worktree>` if it has one
      (`run-task.md`, "Sending work back") and dispatch `developer` with a
      continue brief naming the branch;
-   - `Review` / `QA` → dispatch `reviewer` / `qa` with the branch and its
-     worktree from `git worktree list` (if none, send a continue brief first);
+   - `Review` / `QA` → dispatch `reviewer` / `qa`, plus the applicable
+     specialists of that stage (`run-task.md`, "Specialists"), with the branch
+     and its worktree from `git worktree list` (if none, send a continue
+     brief first);
    - `Waiting For Release` → `release.md`.
 5. Run a rolling queue: keep up to 3 tasks in progress at once. Whenever a
    slot frees (a task reaches `Done`, or stops blocked for the user), pick

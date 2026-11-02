@@ -34,9 +34,9 @@ marker files in the repository root.
 | `pyproject.toml` | neither lockfile | `python3 -m compileall -q .` | `python3 -m pytest` | `python3 -m ruff format --check .` or `python3 -m black --check .`, if configured | none beyond the base `Bash(python3 *)` |
 | `Cargo.toml` | | `cargo build` | `cargo test` | `cargo fmt --check` | `Bash(cargo *)` |
 | `*.sln` or `*.csproj` | | `dotnet build` | `dotnet test` | `dotnet format --verify-no-changes` | `Bash(dotnet *)` |
-| `build.gradle` or `build.gradle.kts` | `gradlew` present | `./gradlew assemble` | `./gradlew test` | `./gradlew spotlessCheck` if configured | `Bash(./gradlew *)` |
+| `build.gradle` or `build.gradle.kts` | `gradlew` present | `./gradlew assemble` | `./gradlew test` | `./gradlew spotlessCheck` if configured | `Bash(./gradlew *)`, `Bash(*/gradlew *)` |
 | `build.gradle` or `build.gradle.kts` | no `gradlew` | `gradle assemble` | `gradle test` | `gradle spotlessCheck` if configured | `Bash(gradle *)` |
-| `pom.xml` | `mvnw` present | `./mvnw -q compile` | `./mvnw -q test` | `./mvnw spotless:check` if configured | `Bash(./mvnw *)` |
+| `pom.xml` | `mvnw` present | `./mvnw -q compile` | `./mvnw -q test` | `./mvnw spotless:check` if configured | `Bash(./mvnw *)`, `Bash(*/mvnw *)` |
 | `pom.xml` | no `mvnw` | `mvn -q compile` | `mvn -q test` | `mvn spotless:check` if configured | `Bash(mvn *)` |
 | `Makefile` | | `make build` (target `build`) | `make test` (target `test`) | `make format-check`, `make fmt-check` or `make lint` (the target that exists) | `Bash(make *)` |
 
@@ -51,6 +51,12 @@ marker files in the repository root.
   substitution breaks the one-plain-command rule and does not match the
   allowlist. If the project has a `Makefile` target or a `golangci-lint`
   config with `gofmt`, propose that instead (it fails properly).
+- **Gradle and Maven wrappers:** QA runs from the main checkout and points
+  each command at the task's worktree with that worktree's own wrapper:
+  `<worktree>/gradlew -p <worktree> test`,
+  `<worktree>/mvnw -f <worktree>/pom.xml -q test` (the main checkout may
+  have no wrapper yet, e.g. during the skeleton task). `Bash(*/gradlew *)`
+  and `Bash(*/mvnw *)` allow that.
 - **Python:** pytest is the default runner; if the project uses another
   (`unittest`, `tox`, `nox`), propose that one's command instead.
 - **Run product** is never in the table: ask how QA runs the product on a

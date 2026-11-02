@@ -1,6 +1,6 @@
 ---
 name: init
-description: Use when the user runs /product-team:init to set up the product team in this repository (detect the stack, tracker and default branch, then write AGENTS.md, CLAUDE.md and .claude/settings.json after one approved preview).
+description: Use when the user runs /product-team:init to set up the product team in this repository (detect the stack, tracker and default branch, then write AGENTS.md, CLAUDE.md, .claude/settings.json and .gitignore after one approved preview).
 disable-model-invocation: true
 ---
 
@@ -77,8 +77,13 @@ Run each as its own Bash call:
 - `git remote get-url origin`: no `origin` → **stop**: tell the user to
   create the repository on their git host, then
   `git remote add origin <url>` and `git push -u origin <branch>`.
-- `git status --porcelain`: any output → blocker (wait): commit or stash
-  those changes first, because `init` commits only its own files.
+- `git status --porcelain --untracked-files=all`: any output → blocker
+  (wait): commit or stash those changes first, because `init` commits only
+  its own files. Not a blocker: lines for `.claude/settings.json` (changed
+  or untracked; `/plugin install ... --scope project` writes it), which is
+  `init`'s own file, merged and committed by `init` anyway, and untracked
+  files under `.claude/worktrees/` or `.claude/settings.local.json`, which
+  the `.gitignore` change below ignores. Name them under **Found**.
 - `git branch --show-current`: must be the default branch (step 3 of
   detection below); otherwise blocker (wait): `git switch <default branch>`.
 
@@ -99,13 +104,19 @@ project's own scripts (e.g. the `scripts` of `package.json`). Ask only
 what detection cannot settle.
 
 **No marker at all** (a new project): this is not an error. Build, Test,
-Format check and Run product are `pending`, no stack allow rules are added,
-and you tell the user that the PO's first task will be the project
-skeleton: the stack chosen with the user, then the build, test and format
-commands working. After its release the user runs `/product-team:init`
-again: the re-run detects the new stack, proposes its commands and the
-stack's allow rules for `.claude/settings.json` (which the PO cannot edit),
-and ends with `/product-team:doctor`.
+Format check and Run product are `pending`, and you tell the user that the
+PO's first task will be the project skeleton: the stack chosen with the
+user, then the build, test and format commands working. For the allow
+rules, take the stack from `docs/product/DECISIONS.md` if a stack decision
+is recorded there; otherwise ask which `stacks.md` row the project will use
+("not decided yet" is a valid answer: then no stack rules are added).
+Propose that row's allow rules while the commands stay `pending`. Once the
+PO's stack decision is accepted, it asks the user to re-run
+`/product-team:init` before the skeleton task starts, so the team can run
+the stack's commands (the PO cannot edit `.claude/settings.json`); that
+re-run takes the stack from `DECISIONS.md` and ends with
+`/product-team:doctor`. When the skeleton passes Review, the PO writes its
+commands into `AGENTS.md` itself.
 
 ## 3. Tracker and default branch
 
@@ -188,6 +199,7 @@ Files:
 - `.claude/settings.json`: see "Settings".
 - `docs/product/DECISIONS.md`: the template, only when the file does not
   exist.
+- `.gitignore`: see "Merging".
 
 Only after the user agrees:
 
@@ -196,7 +208,7 @@ Only after the user agrees:
 2. Run the adapter's `setup` commands if agreed (a label that already
    exists is fine).
 3. `git add` the changed files by name (including `.claude/settings.json`
-   when it changed, whoever applied it), then
+   when it changed, whoever applied it, and `.gitignore`), then
    `git commit -m "Set up product team"`. Never run `git push`.
 4. Tell the user to push the commit themselves with
    `! git push origin <default branch>`, and wait until they say it is
@@ -218,6 +230,17 @@ Only after the user agrees:
 
 Never change `docs/product/` content `init` did not create, and never
 touch `Specialists`, `Team rules` or anything else outside the block.
+
+`.gitignore` (created if missing) must hold these two lines, so Claude Code
+worktrees and local settings never make the tree look dirty:
+
+```text
+/.claude/worktrees/
+/.claude/settings.local.json
+```
+
+Add only the lines that are missing, at the end; keep and never remove the
+user's lines. If both are there, `.gitignore` is not changed.
 
 ## Settings
 

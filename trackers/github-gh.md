@@ -52,7 +52,8 @@ A label that already exists is an error you can ignore (do not use
 protection; then also run `gh api repos/<Repo>/rules/branches/<branch>`.
 The branch rejects a direct push if the first returns protection settings,
 or the second returns any rule of type `pull_request`, `update`,
-`required_status_checks` or `required_deployments` (`non_fast_forward` and
+`required_status_checks`, `required_deployments`, `required_linear_history`
+(the release is a merge commit) or `required_signatures` (`non_fast_forward` and
 `deletion` only block force-pushes and deletes, so they do not count).
 HTTP 403 means the login may not read protection: say so and ask the user.
 

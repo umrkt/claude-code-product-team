@@ -67,6 +67,10 @@ and a **Likely files** section. Likely files is required in every task: the
 PO uses it to decide what can run in parallel. Adapters that store blocked-by
 in the description keep that line when the description is edited.
 
+`edit` and `mark-blocked-by` write the whole description back. If the body
+`read` returned has several lines (written by hand in the tracker), convert
+it to one-line HTML first, keeping all its content, then make the change.
+
 ## Comments
 
 Every comment starts with the role whose work it reports, in the form
@@ -87,7 +91,8 @@ and `retro.md` search for:
 - `Criteria changed: <what>`: the acceptance criteria were revised; a new
   task review is due.
 - `Question for the user: <question>`: an open question for the user. It
-  stays open until a later `[User]` comment answers it.
+  stays open until a later `[User]` comment, or a later comment with no role
+  prefix (the user writing in the tracker), answers it.
 - `State: <where it stands, branch, next step>`: written before stopping on
   a usage or rate limit.
 

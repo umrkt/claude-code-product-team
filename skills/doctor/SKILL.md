@@ -56,6 +56,10 @@ Run each as its own Bash call:
 - `git remote get-url origin`: `origin` exists.
 - `git status --porcelain`: no output (clean tree). Fix: commit or stash
   the listed changes.
+- `git check-ignore -q .claude/worktrees/x`: exit 0 (Claude Code worktrees
+  are ignored, so they never make the tree dirty). Exit 1 → `FAIL —
+  worktrees ignored — .gitignore does not ignore /.claude/worktrees/; run
+  /product-team:init again`.
 - `git branch --show-current`: is the default branch. Fix:
   `git switch <default branch>`.
 - `git rev-parse <default branch>` and `git rev-parse origin/<default branch>`:
@@ -104,7 +108,7 @@ If `git` itself cannot run (command not found, or an `xcrun` /
 For `Build`, `Test` and `Format check` from `AGENTS.md`, each its own check:
 
 - `pending` → `PENDING — <name> command — not set yet; the PO fills it in
-  after the project skeleton is released, then run /product-team:doctor
+  when the project skeleton passes Review, then run /product-team:doctor
   again`. A pending command is never `FAIL`.
 - Otherwise run it exactly as written. Build and Test: exit 0 → `PASS`,
   non-zero → `FAIL` with the first error line.
@@ -180,7 +184,7 @@ PENDING — <check> — <what is left and when>
 ```
 
 Use these check names: `git repository`, `origin`, `clean tree`,
-`on default branch`, `default branch pushed`, `tracker CLI`,
+`worktrees ignored`, `on default branch`, `default branch pushed`, `tracker CLI`,
 `tracker login`, `tracker project`, `tracker statuses`, `Build command`,
 `Test command`, `Format check command`, `Run product`,
 `allowlist: tracker`, `allowlist: <name> command`, `product-team plugin`,

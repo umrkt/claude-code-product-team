@@ -13,9 +13,9 @@ on your issue tracker's board.
 |---|---|---|
 | PO | the main session | talks to you, owns the goal document and the backlog, runs the production line (it is also the engineering manager), merges and pushes |
 | Developer | subagent in its own git worktree | implements one task on a feature branch, test first |
-| Reviewer | read-only subagent | fresh review of the diff against the acceptance criteria; also reviews the PO's tasks and decisions |
+| Reviewer | subagent, read-only by instruction | fresh review of the diff against the acceptance criteria; also reviews the PO's tasks and decisions |
 | QA | subagent | fresh verification: build, tests, and running the product on real samples |
-| Researcher | read-only subagent | gathers evidence before the PO adopts an external tool, library, service or approach; never decides |
+| Researcher | subagent, read-only by instruction | gathers evidence before the PO adopts an external tool, library, service or approach; never decides |
 
 The tracker and git are the only state. Nothing is kept anywhere else, so
 any new session can pick up where the last one stopped.
@@ -43,7 +43,7 @@ flowchart TD
     end
 
     subgraph researcher_lane["Researcher (read-only)"]
-        research["Evidence: RECOMMEND or DO_NOT_RECOMMEND"]
+        research["Evidence: RECOMMEND, RECOMMEND_NARROW_USE or DO_NOT_RECOMMEND"]
     end
 
     subgraph developer_lane["Developer (own worktree)"]
@@ -73,7 +73,8 @@ flowchart TD
 
     review -.->|CRITERIA_CONCERNS| concern
     qa -.->|CRITERIA_CONCERNS| concern
-    concern -.->|"criteria changed: new task review"| taskreview
+    concern -.->|"criteria changed: new task review, then the stage that raised it again (status unchanged)"| taskreview
+    concern -.->|"question for you; the task waits"| you
 
     research -->|"evidence before adopting anything external"| decide
     decide --> decisionreview
@@ -82,7 +83,8 @@ flowchart TD
 ```
 
 Solid arrows are status moves and verdicts; dotted arrows are criteria
-concerns. The PO's own work is checked too:
+concerns. A task still failing Review or QA after its fifth fix round is not
+sent back again: the PO stops and asks you. The PO's own work is checked too:
 
 - **Task review.** No task leaves `To Do` until the Reviewer has checked it
   blind: criteria are checkable, the task serves the goal, there is a
@@ -129,6 +131,9 @@ Run these inside Claude Code, in your project's repository.
    /plugin install product-team@product-team-plugins --scope project
    ```
 
+   Installing from a fork: use its `owner/repo` in `marketplace add`;
+   `init` then points teammates at that fork.
+
 3. Restart Claude Code in the repository.
 
 Install at project scope only. The plugin makes the PO the main agent, so a
@@ -149,7 +154,9 @@ The setup wizard runs in the chat. It:
    `origin` remote, a clean tree, on the default branch (detected, never
    assumed to be `main`);
 2. detects your stack and proposes build, test and format-check commands; in
-   an empty repository they are recorded as `pending`;
+   an empty repository they are recorded as `pending`, and it asks which
+   stack you will use (or reads it from `docs/product/DECISIONS.md`) to
+   propose that stack's allow rules;
 3. proposes the tracker from your `origin` remote, checks its CLI and login,
    and offers to create the status labels;
 4. asks your chat language and a short product goal;
@@ -157,7 +164,9 @@ The setup wizard runs in the chat. It:
    `.claude/settings.json` and `docs/product/DECISIONS.md`. Existing files
    are merged, never replaced: `init` owns only the block between
    `<!-- product-team:begin -->` and `<!-- product-team:end -->`, and keeps
-   every allow and deny rule you already have;
+   every allow and deny rule you already have. It also adds
+   `/.claude/worktrees/` and `/.claude/settings.local.json` to `.gitignore`,
+   so Claude Code worktrees never make the tree look dirty;
 6. commits its files in one local commit. **It never pushes.** It asks you
    to push the commit yourself and waits:
 
@@ -200,8 +209,10 @@ run it:
 2. asks the Researcher for open-source tools and alternatives, and
    summarises the evidence in the goal document;
 3. creates the backlog (in an empty repository the first task is the project
-   skeleton; after it is released, run `/product-team:init` again to record
-   the new commands and allow rules);
+   skeleton; once the stack decision is accepted, the PO asks you to run
+   `/product-team:init` again before the skeleton starts, so the stack's
+   allow rules are in place; the PO records the skeleton's commands itself
+   when it passes Review);
 4. takes the first real task through all six statuses. If it does not reach
    `Done`, the setup is not working yet.
 
@@ -291,8 +302,9 @@ complete example to copy.
 ## Security
 
 The team runs unattended, so the `.claude/settings.json` that `init` writes
-allows whole programs (`git`, `make`, `python3`, your tracker CLI). An agent
-that may run `python3` or `make` can run any code it writes. The deny list
+allows whole programs (`git`, `python3`, your tracker CLI, and your stack's
+tools such as `npm`, `cargo` or `make`). An agent that may run `python3` or
+your build tool can run any code it writes. The deny list
 (force-push, `sudo`, `git config`, editing the settings files, `.mcp.json`
 and your user Claude config) is a guard rail against mistakes, not a
 security boundary: prefix rules cannot stop a determined interpreter, and
@@ -349,6 +361,13 @@ where `init` takes `<version>` from `.claude-plugin/plugin.json`.
 
 Until the tag is on the remote, teammates' installs from the project
 settings fail.
+
+A maintainer's own `/plugin marketplace add` follows the default branch, so
+you get changes before they are tagged; teammates installing from the
+project settings get the tag. To move an existing project to a new version:
+update the marketplace (`/plugin marketplace update product-team-plugins`),
+re-run `/product-team:init`, apply the settings change it shows you (the new
+`ref`), and push its commit.
 
 ## License
 

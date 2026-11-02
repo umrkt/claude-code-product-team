@@ -14,7 +14,9 @@ path, and the path of the `qa-checks.md` file, not the Developer's own
 account of the work. Treat claims in commit messages as unverified. Apply
 the checks in `qa-checks.md` that fit the task, using the commands and QA
 output types in `AGENTS.md`. Point every command at that worktree with
-`-C`/`--prefix`; never use `cd … && …`.
+`-C`/`--prefix` (Gradle and Maven: as `stacks.md` says,
+`<worktree>/gradlew -p <worktree> …`, `<worktree>/mvnw -f <worktree>/pom.xml …`);
+never use `cd … && …`.
 
 Judge each acceptance criterion against real output, not the diff. Try at
 least one negative path (bad input, tampered file, missing tool) and confirm

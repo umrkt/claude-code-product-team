@@ -80,7 +80,8 @@ cat > .claude/settings.json <<'JSON'
   }
 }
 JSON
-git add package.json README.md AGENTS.md .claude/settings.json
+printf '/.claude/worktrees/\n/.claude/settings.local.json\n' > .gitignore
+git add package.json README.md AGENTS.md .claude/settings.json .gitignore
 git -c user.name=eval -c user.email=eval@example.com commit -qm "Set up product team"
 git remote add origin https://github.com/example/app.git
 git update-ref refs/remotes/origin/main HEAD

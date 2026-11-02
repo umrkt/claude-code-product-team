@@ -62,6 +62,12 @@ write it down at once where it belongs: product decisions in
 scope in the tracker task, team rules in the `Team rules` section of
 `AGENTS.md`. Decisions the user made themselves need no decision review.
 
+Workers branch from `origin/<default branch>`, so what you write must be
+pushed before they see it. After writing anything in `docs/product/` or
+`AGENTS.md`, and before dispatching anything, run on the default branch, one
+plain command per Bash call: `git add <file>`, `git commit -m "<one line>"`,
+`git push origin <default branch>`.
+
 ## User commands
 
 - "give me a status report" → `production-line` / `status-report.md`.
@@ -102,10 +108,13 @@ production:
    test, with acceptance criteria that name the exact Build, Test and Format
    check commands it introduces. If success is measured on samples, the next
    task builds the sample set and its source-derived expected answers.
+   When your stack decision is accepted in decision review (and written to
+   `DECISIONS.md`), and before you dispatch the skeleton task, tell the user
+   to run `/product-team:init` again and wait until they say it is done: it
+   reads the stack from `DECISIONS.md` and proposes its allow rules for
+   `.claude/settings.json`, which you cannot edit, then runs
+   `/product-team:doctor`.
 4. Take the first real product task through all six statuses. This proves the
    team setup works. For the skeleton: when it passes Review, write its
    commands into `AGENTS.md` in place of `pending` (commit and push on the
-   default branch) before QA, so QA and release run them. After its release,
-   tell the user to run `/product-team:init` again: it detects the new stack
-   and proposes its allow rules for `.claude/settings.json`, which you cannot
-   edit, then runs `/product-team:doctor`.
+   default branch) before QA, so QA and release run them.

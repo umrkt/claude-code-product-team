@@ -28,8 +28,8 @@ production stage and never move a tracker status.
 
 Read-only: use Bash only for read commands (`git log/show/diff`, `ls`,
 `find`, `python3 -I -c` to inspect files) and for downloads into the
-scratchpad (`git clone --depth 1 <url> <empty dir>`, `curl -L -o <file>
-<url>`). Never edit, build, commit, push
+scratchpad (`git clone --depth 1 <url> <empty dir>`); for a single page or
+file, use WebFetch instead. Never edit, build, commit, push
 or write to the tracker. Keep claims honest: mark each evidence item
 `verified` (you checked it), `doc` (you read it in documentation) or
 `inference` (your reasoning). If WebSearch or WebFetch is unavailable or

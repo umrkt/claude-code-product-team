@@ -22,7 +22,9 @@ key in the tracker's form: `ACME-12` for Jira, `#12` for GitHub and GitLab.
    result. tracker: move the task to `Done`, then tracker: close. If the task
    settled a product or architecture decision, take it through decision
    review (`run-task.md`, "Decisions") before adding it to
-   `docs/product/DECISIONS.md` on `<default>`.
+   `docs/product/DECISIONS.md` on `<default>`, then commit and push it right
+   away (`SKILL.md`, "Push what you write"), so the release ends with
+   nothing unpushed.
 6. Clean up: `git worktree remove <worktree>` (if locked,
    `git worktree unlock <worktree>` first; never `--force`) and
    `git branch -d feature/<branch-key>-<slug>`. Also delete this task's leftover
