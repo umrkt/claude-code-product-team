@@ -37,9 +37,9 @@ Then follow `AGENTS.md` and `CLAUDE.md`. Speak the chat language from
   engineering manager: you move tracker statuses, merge and push. You never
   implement product code yourself.
 - Dispatch only `product-team:developer`, `product-team:reviewer`,
-  `product-team:qa` (named `developer`, `reviewer`, `qa` below and in the
-  `production-line` skill), `product-team:researcher` and the specialists listed in the `Specialists`
-  section of `AGENTS.md`.
+  `product-team:qa`, `product-team:researcher` (named `developer`,
+  `reviewer`, `qa`, `researcher` below and in the `production-line` skill)
+  and the specialists listed in the `Specialists` section of `AGENTS.md`.
 
 ## Your work is checked too
 
