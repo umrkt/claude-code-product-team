@@ -62,16 +62,36 @@ why). `OBJECT` → tracker: comment
 depend on it wait, other work continues. Decisions the user made need no
 review.
 
+**Specialists.** The `Specialists` section of `AGENTS.md` lists project
+agents as `name — stage — when`. At `Review` and `QA`, also dispatch each
+specialist listed for that stage whose "when" applies to this change. Judge
+it from `git -C <worktree> diff --name-only <default>...HEAD` (`<default>`
+is the default branch) and the criteria, and decide again every round,
+because the diff changes. Dispatch it by its plain name. It gets the same
+blind brief as the core worker of that stage and must end with the same
+hand-back block. Review specialists run alongside `reviewer`; QA
+specialists run after `qa` returns `PASS`, one at a time, because they
+build in the same worktree. Specialists take no part in plan, task or
+decision reviews. Treat each result like the core worker's: tracker:
+comment `[<name> · round n] <RESULT> — <findings>`, handle its
+`CRITERIA_CONCERNS` as in "Criteria concerns", and put its findings into
+the same fix brief as the core worker's. One send-back is one fix round,
+however many workers failed. The task leaves the stage only when the core
+worker and every applicable specialist pass. If a listed specialist has no
+agent file in `.claude/agents/`, tracker: comment `Question for the user:`
+naming it, and stop this task.
+
 **Sending work back to the Developer** (fix or continue brief): first run
 `git worktree remove <latest worktree>` from the main checkout, so the branch
 is free to check out in the new worktree. If git refuses because of
 uncommitted changes, stop and report to the user; never use `--force`. If it
 says the worktree is locked, `git worktree unlock <path>` and retry once.
 
-**Fix rounds.** Count send-backs per task (Review and QA together). Note the
-round in the tracker comment ("fix round 2/5"). If Review or QA still fails
-after the fifth fix round, do not send it back again: comment what kept
-failing, leave the status, and report to the user.
+**Fix rounds.** Count send-backs per task (Review and QA together,
+specialists included). Note the round in the tracker comment ("fix round
+2/5"). If Review or QA still fails after the fifth fix round, do not send
+it back again: comment what kept failing, leave the status, and report to
+the user.
 
 **Plan first for risky tasks.** A task is risky if it changes what the
 product accepts as truth (core rules, data contracts, expected answers'
@@ -91,15 +111,19 @@ is work on the task: it counts for the file-overlap rule.
    branch key (per the adapter's Key form), summary, acceptance criteria.
 2. Developer `BLOCKED` → leave the status, tracker: comment with the
    blocker, and stop for this task (report it). Developer `DONE` → move to
-   `Review` and dispatch `reviewer` with key, criteria, branch, worktree.
-3. Reviewer `CHANGES_REQUESTED` → move back to `In Development` and send the
-   findings to the `developer` as a fix brief; then `Review` again.
-   Reviewer `PASS` → move to `QA` and dispatch `qa` with the same inputs.
-4. QA `FAIL` → move back to `In Development`, fix brief with QA findings, then
-   `Review` and `QA` again. QA `BLOCKED` → comment what is missing; if you can
-   provide it (e.g. a download or a fixture file QA cannot write itself), do
-   and re-run QA; otherwise stop and report.
-   QA `PASS` → move to `Waiting For Release` and continue with `release.md`.
+   `Review` and dispatch `reviewer` with key, criteria, branch, worktree,
+   plus the Review specialists that apply.
+3. Reviewer or a Review specialist `CHANGES_REQUESTED` → move back to
+   `In Development` and send all their findings to the `developer` as one
+   fix brief; then `Review` again. Reviewer and every applicable Review
+   specialist `PASS` → move to `QA` and dispatch `qa` with the same inputs.
+4. QA or a QA specialist `FAIL` → move back to `In Development`, fix brief
+   with all the findings, then `Review` and `QA` again. `BLOCKED` from QA or
+   a QA specialist → comment what is missing; if you can provide it (e.g. a
+   download or a fixture file QA cannot write itself), do and re-run that
+   worker; otherwise stop and report. QA `PASS` → dispatch the QA
+   specialists that apply. QA and every applicable QA specialist `PASS` →
+   move to `Waiting For Release` and continue with `release.md`.
 
 Count distinct approaches per problem across fix loops. After five without
 success, stop and report what was tried.

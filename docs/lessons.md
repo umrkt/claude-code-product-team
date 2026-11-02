@@ -1,6 +1,6 @@
 # Lessons from production
 
-Each rule in the template exists because something went wrong without it.
+Each rule in the plugin exists because something went wrong without it.
 
 ## Blind hand-off
 
@@ -27,7 +27,7 @@ different approach, or drop it.
 Running tasks that touch the same files in parallel (even a plan beside an
 implementation) caused rebases, merge-order problems and review on stale
 code. Overlapping tasks now run strictly one at a time; the next starts after
-the earlier one is released to `main`. The PO does not bend this for speed.
+the earlier one is released to the default branch. The PO does not bend this for speed.
 
 ## One plain command per Bash call
 
@@ -60,9 +60,9 @@ answers are always derived from the source.
 
 Rules and decisions the user states in chat are lost at the next context
 reset unless written down. The PO writes them at once: product decisions in
-`DECISIONS.md`, task scope in the Jira task, team rules in `AGENTS.md`.
+`DECISIONS.md`, task scope in the tracker task, team rules in `AGENTS.md`.
 
-## Role prefix on every Jira comment
+## Role prefix on every tracker comment
 
 All comments post under the user's account. A `[PO]`, `[Developer · fix
 2/5]`, `[Reviewer · round 1]`, `[QA · round 1]` or `[User]` prefix is the
@@ -71,5 +71,5 @@ only way to tell who said what.
 ## Retro every 15 tasks
 
 Rules drift and costs creep in. A short retro every 15 finished tasks, from
-Jira and git data rather than memory, with at most five actions, keeps the
+tracker and git data rather than memory, with at most five actions, keeps the
 setup honest.

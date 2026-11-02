@@ -30,8 +30,8 @@ files and workers cannot resolve them:
 |---|---|---|
 | To Do | reviewer (task review) | task review PASS and PO picks it → In Development |
 | In Development | developer | DONE → Review; BLOCKED → stop and report |
-| Review | reviewer | PASS → QA; CHANGES_REQUESTED → In Development |
-| QA | qa | PASS → Waiting For Release; FAIL → In Development |
+| Review | reviewer + Review specialists | all PASS → QA; CHANGES_REQUESTED → In Development |
+| QA | qa + QA specialists | all PASS → Waiting For Release; FAIL → In Development |
 | Waiting For Release | PO | merged, tested and pushed → Done |
 | Done | — | — |
 

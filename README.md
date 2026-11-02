@@ -1,98 +1,253 @@
 # Claude Code product team
 
-A small software team made of Claude Code agents, built only from native
-Claude Code features: one main session, three subagents, one skill and a
-few Markdown rule files. No custom control code, no state database, no hooks.
+A Claude Code plugin that turns a repository into a small software team of
+Claude Code agents. It is built only from native Claude Code features: a main
+agent, four subagents, a few skills and some Markdown rule files. No custom
+control code, no state database, no hooks.
 
 You act as CEO/CTO. You talk only to the **Product Owner (PO)**. You say
 "continue production" or "give me a status report", and you follow the work
-on a Jira board.
+on your issue tracker's board.
 
 | Role | Runs as | Does |
 |---|---|---|
-| PO | the main session | talks to you, owns the goal document and the Jira backlog, runs the production line (it is also the engineering manager), merges and pushes |
+| PO | the main session | talks to you, owns the goal document and the backlog, runs the production line (it is also the engineering manager), merges and pushes |
 | Developer | subagent in its own git worktree | implements one task on a feature branch, test first |
-| Reviewer | read-only subagent | fresh review of the diff against the acceptance criteria |
+| Reviewer | read-only subagent | fresh review of the diff against the acceptance criteria; also reviews the PO's tasks and decisions |
 | QA | subagent | fresh verification: build, tests, and running the product on real samples |
+| Researcher | read-only subagent | gathers evidence before the PO adopts an external tool, library, service or approach; never decides |
 
-Every task moves through six Jira statuses:
-
-**To Do → In Development → Review → QA → Waiting For Release → Done**
-
-Jira and git are the only state. Nothing is kept anywhere else, so any new
-session can pick up where the last one stopped.
+The tracker and git are the only state. Nothing is kept anywhere else, so
+any new session can pick up where the last one stopped.
 
 This setup grew out of a real project, where it took dozens of tasks from
-backlog to `main`. The rules in it come from what went wrong along the way;
-see [docs/lessons.md](docs/lessons.md).
+backlog to the default branch. The rules in it come from what went wrong
+along the way; see [docs/lessons.md](docs/lessons.md).
 
-## What is in here
+## How a task moves
 
-```text
-template/                      copy this into your repository
-  AGENTS.md                    shared working agreement for every agent
-  CLAUDE.md                    loads AGENTS.md, grants the standing authorization
-  .claude/settings.json        main agent = po, permission allow/deny lists
-  .claude/agents/              po, developer, reviewer, qa
-  .claude/skills/production-line/
-    SKILL.md                   flow, stop rules, retro, worker duration
-    jira.md                    exact Jira commands (twg CLI)
-    resume.md                  "continue": reconcile Jira with git, pick work
-    run-task.md                Developer → Review → QA loop
-    qa-checks.md               what QA checks
-    release.md                 merge, test, push, Done, cleanup
-    status-report.md           report format
-  docs/product/
-    DECISIONS.md               one dated line per product decision
-    retros/README.md           retro procedure and questions
-docs/
-  design.md                    why it is built this way
-  lessons.md                   rules learned in production
+Every task moves through six statuses:
+**To Do → In Development → Review → QA → Waiting For Release → Done**.
+
+```mermaid
+flowchart TD
+    you(["You: CEO/CTO"])
+
+    subgraph po_lane["PO (main session)"]
+        todo["To Do"]
+        concern["Fix the criteria, or ask you"]
+        decide["Decision"]
+        decisions["DECISIONS.md"]
+        release["Waiting For Release: merge, test, push"]
+        done["Done"]
+    end
+
+    subgraph researcher_lane["Researcher (read-only)"]
+        research["Evidence: RECOMMEND or DO_NOT_RECOMMEND"]
+    end
+
+    subgraph developer_lane["Developer (own worktree)"]
+        dev["In Development"]
+    end
+
+    subgraph reviewer_lane["Reviewer (read-only)"]
+        taskreview["Task review"]
+        review["Review (+ Review specialists)"]
+        decisionreview["Decision review"]
+    end
+
+    subgraph qa_lane["QA"]
+        qa["QA (+ QA specialists)"]
+    end
+
+    you -->|"goal, continue production"| todo
+    todo --> taskreview
+    taskreview -->|"CHANGES_REQUESTED: PO revises; after 2 rounds, you"| todo
+    taskreview -->|PASS| dev
+    dev -->|DONE| review
+    review -->|"CHANGES_REQUESTED: fix round n/5"| dev
+    review -->|"all PASS"| qa
+    qa -->|"FAIL: fix round n/5"| dev
+    qa -->|"all PASS"| release
+    release -->|"pushed to the default branch"| done
+
+    review -.->|CRITERIA_CONCERNS| concern
+    qa -.->|CRITERIA_CONCERNS| concern
+    concern -.->|"criteria changed: new task review"| taskreview
+
+    research -->|"evidence before adopting anything external"| decide
+    decide --> decisionreview
+    decisionreview -->|ACCEPT| decisions
+    decisionreview -->|"OBJECT: question for you"| you
 ```
+
+Solid arrows are status moves and verdicts; dotted arrows are criteria
+concerns. The PO's own work is checked too:
+
+- **Task review.** No task leaves `To Do` until the Reviewer has checked it
+  blind: criteria are checkable, the task serves the goal, there is a
+  negative path, the risk call is right. After two failed rounds the task
+  goes to you.
+- **Decision review.** Before a product or architecture decision goes into
+  `docs/product/DECISIONS.md`, the Reviewer answers `ACCEPT` or `OBJECT`. An
+  objection comes to you as a question; tasks that depend on it wait.
+- **Criteria concerns.** Reviewer and QA report criteria that contradict the
+  goal or cannot be checked. The PO may not dismiss them: it fixes the
+  criteria (and the task is reviewed again) or asks you. These rounds do not
+  count toward the five fix rounds.
+- **Researcher.** On the first run, and before adopting anything external,
+  the PO asks the Researcher for evidence. Its result goes into the decision
+  review; if the PO decides against it, the decision says why.
 
 ## Requirements
 
-- [Claude Code](https://docs.claude.com/en/docs/claude-code) with subagents
-  and git worktrees.
-- A Jira project with the six statuses above, where any status can move to any
-  status (a simple team-managed board works).
-- A command-line Jira client. The template uses Atlassian's `twg` CLI. Any
-  CLI works if you rewrite the commands in `jira.md`.
-- Recommended: the [superpowers](https://github.com/obra/superpowers) plugin.
-  The Developer follows its `test-driven-development` skill, and QA uses
+- [Claude Code](https://docs.claude.com/en/docs/claude-code) with plugins,
+  subagents and git worktrees.
+- A git repository with an `origin` remote. An empty repository works.
+- The [superpowers](https://github.com/obra/superpowers) plugin (required).
+  The Developer follows its `test-driven-development` skill, and QA
   `verification-before-completion`.
+- An issue tracker with a command-line client you have logged in to (see
+  [Trackers](#trackers)).
+- The default branch must accept a direct push from you: releases are a
+  local `--no-ff` merge pushed straight to it, not a pull request.
 
-## Quick start
+## Install
 
-1. Copy everything under `template/` into the root of your repository.
-2. Replace the placeholders. Search for `<` in the copied files:
+Run these inside Claude Code, in your project's repository.
 
-   | Placeholder | Example |
-   |---|---|
-   | `<PROJECT_NAME>` | `Acme API` |
-   | `<PRODUCT_GOAL>` | two or three paragraphs: what the product does and how success is measured |
-   | `<USER_LANGUAGE>` | `English`, `Turkish`, ... (chat language with you; written artifacts stay English) |
-   | `<JIRA_SITE>` | `acme.atlassian.net` |
-   | `<JIRA_KEY>` | `ACME` |
-   | `<JIRA_BOARD>` | `3` |
-   | `<TWG_PATH>` | `/home/you/.local/bin/twg` (absolute, so it matches the allowlist) |
-   | `<BUILD_CMD>`, `<TEST_CMD>`, `<FORMAT_CHECK>` | `go build ./...`, `go test ./...`, `gofmt -l` |
-   | `<RUN_PRODUCT>` | how QA runs your product on a sample |
+1. Install superpowers first:
 
-3. Adjust `.claude/settings.json`. The allow list should cover exactly the
-   programs your team runs (build tool, package manager, git, the Jira CLI),
-   or agents will stop on permission prompts.
-4. Log the Jira CLI in once yourself.
-5. Start Claude Code in the repository. The main session is the PO. Tell it
-   your goal; on its first run it writes `docs/product/GOAL.md` with you,
-   creates the backlog and takes the first real task through all six statuses.
-6. From then on: "continue production", "give me a status report".
+   ```text
+   /plugin install superpowers@claude-plugins-official
+   ```
+
+2. Add this marketplace and install the plugin **at project scope**:
+
+   ```text
+   /plugin marketplace add umrkt/claude-code-product-team
+   /plugin install product-team@product-team-plugins --scope project
+   ```
+
+3. Restart Claude Code in the repository.
+
+Install at project scope only. The plugin makes the PO the main agent, so a
+user-scope install makes every Claude Code session on your machine the PO,
+in every repository. In a repository that was never set up with `init`, the
+PO does nothing but tell you to run `/product-team:init` or to disable the
+plugin there.
+
+## Set up: `/product-team:init`
+
+```text
+/product-team:init
+```
+
+The setup wizard runs in the chat. It:
+
+1. checks preconditions: superpowers enabled, a git repository with an
+   `origin` remote, a clean tree, on the default branch (detected, never
+   assumed to be `main`);
+2. detects your stack and proposes build, test and format-check commands; in
+   an empty repository they are recorded as `pending`;
+3. proposes the tracker from your `origin` remote, checks its CLI and login,
+   and offers to create the status labels;
+4. asks your chat language and a short product goal;
+5. shows every change and asks before writing `AGENTS.md`, `CLAUDE.md`,
+   `.claude/settings.json` and `docs/product/DECISIONS.md`. Existing files
+   are merged, never replaced: `init` owns only the block between
+   `<!-- product-team:begin -->` and `<!-- product-team:end -->`, and keeps
+   every allow and deny rule you already have;
+6. commits its files in one local commit. **It never pushes.** It asks you
+   to push the commit yourself and waits:
+
+   ```text
+   ! git push origin <default branch>
+   ```
+
+7. then runs `/product-team:doctor`.
+
+`.claude/settings.json` also enables the plugin and names its marketplace,
+pinned to the plugin's released version (`v<version>`), so teammates who
+clone the repository are offered the same plugin.
+
+Re-running `init` updates only its own block. It never touches the
+`Specialists` and `Team rules` sections of `AGENTS.md` or content in
+`docs/product/` it did not create. It cannot edit `.claude/settings.json`
+past its own deny rules; it shows you the change and you apply it.
+
+## Check: `/product-team:doctor`
+
+```text
+/product-team:doctor
+```
+
+A read-only check. One line per check, `PASS`, `FAIL` or `PENDING`, each
+failure with its fix, then `READY` or `NOT READY`. It checks git (origin,
+clean tree, default branch in sync), the tracker (CLI, login, statuses or
+labels, reachability), the build and test commands, that every command the
+team runs matches an allow rule and no deny rule, that the plugin and
+superpowers are enabled, and that the default branch is not protected
+against a direct push. Commands still `pending` are reported as pending, not
+failed. Run it whenever something looks wrong.
+
+## First session
+
+Start Claude Code in the repository and tell the PO your goal. On its first
+run it:
+
+1. writes `docs/product/GOAL.md` with you, including a measurable MVP bar;
+2. asks the Researcher for open-source tools and alternatives, and
+   summarises the evidence in the goal document;
+3. creates the backlog (in an empty repository the first task is the project
+   skeleton; after it is released, run `/product-team:init` again to record
+   the new commands and allow rules);
+4. takes the first real task through all six statuses. If it does not reach
+   `Done`, the setup is not working yet.
+
+## Daily commands
+
+- "continue production" (or "continue where you left off"): the PO
+  reconciles the tracker with git, picks the next batch and runs it.
+- "give me a status report": finished, in progress, next, blockers,
+  decisions, objected decisions and open questions.
+
+The same requests in your chat language work too. Questions the PO cannot
+decide are posted on the task as `Question for the user:` comments and
+collected in the next report.
+
+## Trackers
+
+| Tracker | Adapter | CLI | Statuses |
+|---|---|---|---|
+| GitHub Issues (default for a github.com `origin`) | `github-gh` | `gh` | `status:*` labels; closed = `Done` |
+| GitLab Issues (gitlab.com or a self-hosted GitLab) | `gitlab-glab` | `glab` | `status:*` labels; closed = `Done` |
+| Jira | `jira-twg` | Atlassian's `twg` | six real statuses, any-to-any transitions, created by you |
+
+You log the CLI in yourself (`! gh auth login`); no agent ever logs in.
+
+**Another tracker.** Choose it in `init`. The PO reads that CLI's `--help`,
+fills in the adapter contract ([trackers/ADAPTER.md](trackers/ADAPTER.md))
+in `docs/product/tracker.md`, and shows it to you. It is used only after you
+approve it; `doctor` then checks it like a built-in one. The team never
+improvises tracker commands at run time: unwritten commands do not match the
+allowlist and workers stall on prompts you never see.
+
+## Specialists
+
+You can add your own checkers that run at `Review` or `QA` next to the
+Reviewer or QA, for example a security reviewer that runs only when
+authentication code changed: one agent file in `.claude/agents/` and one
+line in the `Specialists` section of `AGENTS.md`. Their failures count
+toward the five fix rounds, and a task leaves the stage only when all of
+them pass. See [docs/specialists.md](docs/specialists.md), which has a
+complete example to copy.
 
 ## Core rules (short)
 
-- The agent that did the work never verifies it. Reviewer and QA get a
-  **blind hand-off**: acceptance criteria, branch and worktree, but never the
-  Developer's own claims.
+- The agent that did the work never verifies it, the PO included. Reviewer
+  and QA get a **blind hand-off**: acceptance criteria, branch and worktree,
+  but never the Developer's own claims.
 - **Plan first** for risky tasks: the Developer hands back a plan with no
   code, the Reviewer reviews the plan, then the Developer implements.
 - At most **five fix rounds** per task and **five distinct approaches** per
@@ -104,18 +259,47 @@ docs/
   nobody waits on a prompt you never saw.
 - A **retro** every 15 finished tasks. No new task starts while one is due.
 - Never fabricate expected results: derive them from the source.
+- Chat is not state: rules and decisions you state in chat are written down
+  at once (`DECISIONS.md`, the task, or `Team rules` in `AGENTS.md`).
+
+## Troubleshooting
+
+- **Permission prompts, or a worker that runs very long.** A background
+  worker waiting on a prompt you never saw looks like a slow worker; the PO
+  flags workers over 45 minutes in its report. Run `/product-team:doctor`
+  to find commands that match no allow rule. Add the rule to
+  `.claude/settings.json` yourself (agents cannot edit it), or re-run
+  `/product-team:init` after the stack changed.
+- **Tracker login.** `doctor` or `init` fails the auth check: run the login
+  command it prints yourself (`! gh auth login`, `! glab auth login`, or
+  `! <twg path> login`), then run `doctor` again.
+- **Protected default branch.** Releases push the merge straight to the
+  default branch. If it requires pull requests or blocks your push, `doctor`
+  fails the branch-protection check. Allow your account to push or remove
+  that rule; a pull-request release flow is not supported.
+- **The PO says to run `init`.** The repository has no `product-team` block
+  in `AGENTS.md`. Run `/product-team:init`, or disable the plugin for this
+  project.
+- **Tasks wait although nothing runs.** Tasks with overlapping likely files
+  run one at a time on purpose; the next starts after the earlier one is
+  released. Tasks also wait on an objected decision or an unanswered
+  `Question for the user:` comment; the status report lists both.
+- **Teammates cannot install the plugin.** The project settings pin the
+  marketplace to tag `v<version>`. The tag must exist on the plugin's
+  repository (see [Releasing a new version](#releasing-a-new-version)).
 
 ## Security
 
-The team runs unattended, so `.claude/settings.json` allows whole programs
-(`git`, `make`, `python3`, your Jira CLI). An agent that may run `python3`
-or `make` can run any code it writes. The deny list (force-push, `sudo`,
-`git config`, editing the settings files) is a guard rail against mistakes,
-not a security boundary: prefix rules cannot stop a determined interpreter,
-and git's global options (`git -C dir config ...`) slip past prefix denies.
-The PO is meant to edit `AGENTS.md` and the skill files (retro actions), so
-those stay writable; enforce anything stricter from managed settings or a
-`PreToolUse` hook, not from this agent-visible file.
+The team runs unattended, so the `.claude/settings.json` that `init` writes
+allows whole programs (`git`, `make`, `python3`, your tracker CLI). An agent
+that may run `python3` or `make` can run any code it writes. The deny list
+(force-push, `sudo`, `git config`, editing the settings files, `.mcp.json`
+and your user Claude config) is a guard rail against mistakes, not a
+security boundary: prefix rules cannot stop a determined interpreter, and
+git's global options (`git -C dir config ...`) slip past prefix denies. The
+PO is meant to edit `AGENTS.md` and `docs/product/` (team rules, decisions,
+retro actions), so those stay writable; enforce anything stricter from
+managed settings or a `PreToolUse` hook, not from this agent-visible file.
 
 - Run the team only on repositories and machines where that is acceptable,
   ideally inside Claude Code's sandbox, a container or a VM without
@@ -125,7 +309,46 @@ those stay writable; enforce anything stricter from managed settings or a
   `WebFetch(domain:...)` for the sites you need.
 - Treat downloaded samples as untrusted: agents read them, never run their
   code. Run Python that reads them with `python3 -I`.
-- Keep the agent's Git and Jira credentials scoped to this one project.
+- Keep the agent's git and tracker credentials scoped to this one project.
+
+## What is in here
+
+```text
+.claude-plugin/
+  plugin.json                plugin name and version
+  marketplace.json           marketplace product-team-plugins, one entry
+settings.json                makes the PO the main agent
+agents/                      po, developer, reviewer, qa, researcher
+skills/
+  init/                      /product-team:init setup wizard, stack table, templates
+  doctor/                    /product-team:doctor read-only check
+  production-line/           flow, resume, run-task, qa-checks, release, status report, retro
+  team-rules/                shared working agreement, preloaded into the workers
+trackers/                    adapter contract and the GitHub, GitLab and Jira adapters
+docs/
+  design.md                  why it is built this way
+  lessons.md                 rules learned in production
+  specialists.md             adding your own Review or QA checkers
+```
+
+The plugin owns the agents, skills and adapters; they upgrade with it. The
+project owns what `init` writes (`AGENTS.md`, `CLAUDE.md`,
+`.claude/settings.json`, `docs/product/`) and everything the team adds
+later.
+
+## Releasing a new version
+
+For plugin maintainers. Projects pin the marketplace to the tag `v<version>`,
+where `init` takes `<version>` from `.claude-plugin/plugin.json`.
+
+1. Bump `version` in `.claude-plugin/plugin.json`.
+2. Commit it.
+3. Create the tag: `git tag v<version>`.
+4. Push the commit and the tag: `git push origin <default branch>` and
+   `git push origin v<version>`.
+
+Until the tag is on the remote, teammates' installs from the project
+settings fail.
 
 ## License
 
