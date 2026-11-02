@@ -37,7 +37,8 @@
     "product-team-plugins": {
       "source": {
         "source": "github",
-        "repo": "<PLUGIN_REPO>"
+        "repo": "<PLUGIN_REPO>",
+        "ref": "v0.1.0"
       }
     }
   },

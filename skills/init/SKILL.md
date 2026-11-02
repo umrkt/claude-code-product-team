@@ -98,8 +98,10 @@ what detection cannot settle.
 Format check and Run product are `pending`, no stack allow rules are added,
 and you tell the user that the PO's first task will be the project
 skeleton: the stack chosen with the user, then the build, test and format
-commands working; after its release the PO writes the commands into
-`AGENTS.md` and runs `/product-team:doctor` again.
+commands working. After its release the user runs `/product-team:init`
+again: the re-run detects the new stack, proposes its commands and the
+stack's allow rules for `.claude/settings.json` (which the PO cannot edit),
+and ends with `/product-team:doctor`.
 
 ## 3. Tracker and default branch
 
@@ -133,8 +135,10 @@ and add its rules (next section).
 
 **Default branch.** `git symbolic-ref refs/remotes/origin/HEAD` prints
 `refs/remotes/origin/<branch>`; `<branch>` is the default branch. If it
-fails, `git ls-remote --symref origin HEAD` (read-only). If that fails too,
-ask the user, proposing the current branch.
+fails, `git ls-remote --symref origin HEAD` (read-only): the default branch
+is `<branch>` in its `ref: refs/heads/<branch>	HEAD` line. If that fails or
+prints no such line (e.g. an empty remote), ask the user, proposing the
+current branch.
 
 ## 4. Questions
 
@@ -162,11 +166,13 @@ After the answers, show the **one combined preview** of every change and
 ask whether to apply it. Preview format: one fenced `diff` block per file,
 titled with the path and `new` or `existing`, holding the **whole resulting
 file**; each added line starts with `+`, each kept line with a space.
-It is not a line diff: there are no `-` lines, because nothing the user
-wrote is removed (a kept line that only gains a trailing comma is shown as
-kept, with the comma). Below the files, list what
-will run after writing: the adapter `setup` commands (if agreed), the
-commit and the push.
+A `-` line is allowed only for a line inside `init`'s own begin/end block
+that a re-run replaces (shown as `-` old, `+` new, so no change is hidden).
+Content the user wrote outside that block is never shown as removed,
+because it is never removed: a kept line that only gains a trailing comma
+(e.g. the user's last allow rule) is shown as kept, with the comma, not as
+`-`/`+`. Below the files, list what will run after writing: the adapter
+`setup` commands (if agreed), the commit and the push.
 
 Files:
 
@@ -180,10 +186,12 @@ Files:
 
 Only after the user agrees:
 
-1. Write the files.
+1. Write the files. If writing `.claude/settings.json` is denied, follow
+   the hand-off at the end of "Settings" before going on.
 2. Run the adapter's `setup` commands if agreed (a label that already
    exists is fine).
-3. `git add` the changed files by name, `git commit -m "Set up product team"`,
+3. `git add` the changed files by name (including `.claude/settings.json`
+   when it changed, whoever applied it), `git commit -m "Set up product team"`,
    `git push origin <default branch>`. If the push is rejected, report the
    exact error and go on; `doctor` explains branch protection.
 4. Invoke `/product-team:doctor` and show its report.
@@ -218,9 +226,15 @@ Fill `<PLUGIN_REPO>` in `extraKnownMarketplaces` from where the user
 installed this plugin's marketplace: read
 `~/.claude/plugins/known_marketplaces.json` (the `product-team-plugins`
 entry; `claude plugin marketplace list` shows the same). A GitHub source
-gives its `owner/name`. Otherwise ask the user for the GitHub `owner/name`
-teammates should install from; if there is none, leave
-`extraKnownMarketplaces` out and keep `enabledPlugins`.
+gives its `owner/name`; prefer it. Only when there is no GitHub entry, ask
+the user for the GitHub `owner/name` teammates should install from; if
+there is none, leave `extraKnownMarketplaces` out and keep
+`enabledPlugins`. The value must match `^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$`
+(one owner, one name, nothing else). If it does not, **stop**: say the
+marketplace repository `<value>` is not a plain GitHub `owner/name`, write
+nothing, and ask the user to check where they installed the plugin from.
+Keep the template's `"ref": "v0.1.0"`: teammates get the released version,
+not whatever is on the default branch.
 
 Merge into an existing `.claude/settings.json`: keep every key, allow rule
 and deny rule the user has, add the missing ones (no duplicates), keep the
@@ -229,5 +243,7 @@ user's `defaultMode` if set, and add `enabledPlugins` /
 
 The settings `init` writes deny `Edit` and `Write` on
 `.claude/settings.json`, so on a re-run (or whenever writing it is denied)
-`init` cannot change it: show the merged file and ask the user to apply it
-themselves, then go on.
+`init` cannot change it: show the merged file, ask the user to apply it
+themselves and to tell you when it is done, and wait. Then read the file,
+check it holds the merged content, and go on (the commit includes it, so
+`doctor`'s clean-tree check holds).

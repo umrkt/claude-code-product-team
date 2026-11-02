@@ -99,5 +99,7 @@ production:
 4. Take the first real product task through all six statuses. This proves the
    team setup works. For the skeleton: when it passes Review, write its
    commands into `AGENTS.md` in place of `pending` (commit and push on the
-   default branch) before QA, so QA and release run them; after its release,
-   run `/product-team:doctor`.
+   default branch) before QA, so QA and release run them. After its release,
+   tell the user to run `/product-team:init` again: it detects the new stack
+   and proposes its allow rules for `.claude/settings.json`, which you cannot
+   edit, then runs `/product-team:doctor`.

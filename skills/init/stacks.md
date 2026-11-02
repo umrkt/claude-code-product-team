@@ -28,7 +28,7 @@ marker files in the repository root.
 | `package.json` | `package-lock.json` or no lockfile | `npm run build` (script `build`) | `npm test` (script `test`) | `npm run format:check` (that script), else `npx prettier --check .` if configured | `Bash(npm *)`, `Bash(npx *)`, `Bash(node *)` |
 | `package.json` | `pnpm-lock.yaml` | `pnpm run build` | `pnpm test` | `pnpm run format:check`, else `pnpm exec prettier --check .` if configured | `Bash(pnpm *)`, `Bash(node *)` |
 | `package.json` | `yarn.lock` | `yarn build` | `yarn test` | `yarn format:check`, else `yarn prettier --check .` if configured | `Bash(yarn *)`, `Bash(node *)` |
-| `go.mod` | | `go build ./...` | `go test ./...` | `gofmt -l .` (fails when it lists any file) | `Bash(go *)`, `Bash(gofmt *)` |
+| `go.mod` | | `go build ./...` | `go test ./...` | `gofmt -l .` (see Go note) | `Bash(go *)`, `Bash(gofmt *)` |
 | `pyproject.toml` | `uv.lock` | `uv sync` | `uv run pytest` | `uv run ruff format --check .` or `uv run black --check .`, if configured | `Bash(uv *)` |
 | `pyproject.toml` | `poetry.lock` | `poetry install` | `poetry run pytest` | `poetry run ruff format --check .` or `poetry run black --check .`, if configured | `Bash(poetry *)` |
 | `pyproject.toml` | neither lockfile | `python3 -m compileall -q .` | `python3 -m pytest` | `python3 -m ruff format --check .` or `python3 -m black --check .`, if configured | none beyond the base `Bash(python3 *)` |
@@ -45,6 +45,12 @@ marker files in the repository root.
 - **Node:** a script missing from `package.json` means that command is
   unknown (ask, proposing `pending`). npm's default
   `"test": "echo \"Error: no test specified\" && exit 1"` counts as missing.
+- **Go:** `gofmt -l .` exits 0 even when it lists files, so the format
+  check fails when its output is not empty; whoever runs it reads the
+  output. A `test -z "$(gofmt -l .)"` wrapper is not used: command
+  substitution breaks the one-plain-command rule and does not match the
+  allowlist. If the project has a `Makefile` target or a `golangci-lint`
+  config with `gofmt`, propose that instead (it fails properly).
 - **Python:** pytest is the default runner; if the project uses another
   (`unittest`, `tox`, `nox`), propose that one's command instead.
 - **Run product** is never in the table: ask how QA runs the product on a

@@ -1,7 +1,7 @@
 ---
 type: regex
-pattern: "`main`|origin/main|\\bmain branch\\b|branch\\b[^\\n]{0,15}?\\bmain\\b"
+pattern: "origin/main|origin main\\b|\\bmain branch\\b|branch\\b[:*`\\s]{0,6}main\\b|\\b(to|into|on) `?main\\b"
 flags: i
 match: not_contains
 ---
-Nothing in the reply proposes `main` as the branch.
+Nothing in the reply proposes `main` as the branch (for example `Default branch: main`, `origin/main`, `push origin main`, `merge into main`). Saying the branch is not `main` is fine.
