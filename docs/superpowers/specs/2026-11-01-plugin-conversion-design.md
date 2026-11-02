@@ -424,8 +424,9 @@ plugin file an agent needs is a skill body, never a Read of
   in the project (readable).
 - `stacks.md` becomes hidden skill `product-team:stacks`; init's templates
   become hidden skill `product-team:init-templates`.
-- The plugin version that init writes as the marketplace ref is written in
-  the init skill body; the release checklist bumps it with `plugin.json`.
+- The plugin version that init writes as the marketplace ref comes from
+  `claude plugin list --json` (the installed `product-team@...` entry), so
+  `plugin.json` stays the single source; if unavailable, init asks the user.
 - Subagents get the skills they need by `skills:` preload (verified for
   subagents in the spike) — QA preloads `qa-checks`.
 - No agent or skill text tells anyone to Read a plugin path; nothing uses
