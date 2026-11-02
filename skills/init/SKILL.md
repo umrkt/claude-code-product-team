@@ -13,7 +13,9 @@ one).
 ## Hard rules
 
 - Write nothing, run no tracker write and no git write until the user has
-  agreed to the full preview (step 5). Reading files and read-only commands
+  agreed to the full preview (step 5). That approval covers writing the
+  files, the agreed `setup` commands and one local commit, never a push:
+  the user pushes. Reading files and read-only commands
   are fine.
 - Never log in for the user. When a CLI is not logged in, give the user the
   exact command to run themselves, prefixed with `!` (`! gh auth login`),
@@ -172,7 +174,8 @@ Content the user wrote outside that block is never shown as removed,
 because it is never removed: a kept line that only gains a trailing comma
 (e.g. the user's last allow rule) is shown as kept, with the comma, not as
 `-`/`+`. Below the files, list what will run after writing: the adapter
-`setup` commands (if agreed), the commit and the push.
+`setup` commands (if agreed) and the commit. `init` never pushes: the
+push is the user's step after the commit.
 
 Files:
 
@@ -191,10 +194,13 @@ Only after the user agrees:
 2. Run the adapter's `setup` commands if agreed (a label that already
    exists is fine).
 3. `git add` the changed files by name (including `.claude/settings.json`
-   when it changed, whoever applied it), `git commit -m "Set up product team"`,
-   `git push origin <default branch>`. If the push is rejected, report the
-   exact error and go on; `doctor` explains branch protection.
-4. Invoke `/product-team:doctor` and show its report.
+   when it changed, whoever applied it), then
+   `git commit -m "Set up product team"`. Never run `git push`.
+4. Tell the user to push the commit themselves with
+   `! git push origin <default branch>`, and wait until they say it is
+   done. If they report the push was rejected, note it; `doctor` explains
+   branch protection.
+5. Then invoke `/product-team:doctor` and show its report.
 
 ## Merging
 
