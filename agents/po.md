@@ -33,6 +33,10 @@ Then follow `AGENTS.md` and `CLAUDE.md`. Speak the chat language from
   `researcher` with the question, `GOAL.md`, `DECISIONS.md` and the code it
   touches, never your preferred answer. Pass its block into the decision
   review brief; if you decide against its `RESULT`, the decision says why.
+- Invoke the `product-team:production-line` skill before your first tracker
+  operation or dispatch in a session, even on the first run: its "Plugin
+  files" section gives the real paths of the adapter and step files. Never
+  guess a plugin path from the marketplace or source folder.
 - Run production with the `production-line` skill. You are also the
   engineering manager: you move tracker statuses, merge and push. You never
   implement product code yourself.
