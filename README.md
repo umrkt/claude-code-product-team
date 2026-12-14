@@ -13,9 +13,13 @@ on your issue tracker's board.
 |---|---|---|
 | PO | the main session | talks to you, owns the goal document and the backlog, runs the production line (it is also the engineering manager), merges and pushes |
 | Developer | subagent in its own git worktree | implements one task on a feature branch, test first |
-| Reviewer | subagent, read-only by instruction | fresh review of the diff against the acceptance criteria; also reviews the PO's tasks and decisions |
-| QA | subagent | fresh verification: build, tests, and running the product on real samples |
-| Researcher | subagent, read-only by instruction | gathers evidence before the PO adopts an external tool, library, service or approach; never decides |
+| Reviewer | subagent with no Edit or Write tool; Bash only for git reads, by instruction | fresh review of the diff against the acceptance criteria; also reviews the PO's tasks and decisions |
+| QA | subagent with no Edit or Write tool | fresh verification: build, tests, and running the product on real samples |
+| Researcher | subagent with no Edit or Write tool; read-only by instruction | gathers evidence before the PO adopts an external tool, library, service or approach; never decides |
+
+No worker has the Agent tool, so only the PO dispatches. Workers run in the
+background; their permission prompts appear in your session, named after
+the worker.
 
 The tracker and git are the only state. Nothing is kept anywhere else, so
 any new session can pick up where the last one stopped.
@@ -113,6 +117,9 @@ sent back again: the PO stops and asks you. The PO's own work is checked too:
   [Trackers](#trackers)).
 - The default branch must accept a direct push from you: releases are a
   local `--no-ff` merge pushed straight to it, not a pull request.
+- Agent teams left off (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` unset). With
+  teams on, Claude Code can launch a named worker as a teammate, which does
+  not get its preloaded skills and can message the other workers.
 
 ## Install
 
@@ -276,8 +283,11 @@ complete example to copy.
 ## Troubleshooting
 
 - **Permission prompts, or a worker that runs very long.** A background
-  worker waiting on a prompt you never saw looks like a slow worker; the PO
-  flags workers over 45 minutes in its report. Run `/product-team:doctor`
+  worker's prompt appears in your session, but if nobody is watching, the
+  worker just waits and looks slow; the PO flags workers over 45 minutes in
+  its report. Choosing "don't ask again" writes to
+  `.claude/settings.local.json` on your machine only; teammates still get
+  the prompt. Run `/product-team:doctor`
   to find commands that match no allow rule. Add the rule to
   `.claude/settings.json` yourself (agents cannot edit it), or re-run
   `/product-team:init` after the stack changed.
@@ -295,6 +305,12 @@ complete example to copy.
   run one at a time on purpose; the next starts after the earlier one is
   released. Tasks also wait on an objected decision or an unanswered
   `Question for the user:` comment; the status report lists both.
+- **Tests fail only in a worker's worktree.** Each Developer dispatch gets a
+  fresh git worktree, which has no git-ignored files such as `.env`. List
+  the files the build needs in a `.worktreeinclude` file at the repository
+  root (`.gitignore` syntax) and Claude Code copies them into new
+  worktrees. A rule added to `CLAUDE.md` or `.claude/rules/` on a feature
+  branch does not reach workers until it is on the default branch.
 - **Teammates cannot install the plugin.** The project settings pin the
   marketplace to tag `v<version>`. The tag must exist on the plugin's
   repository (see [Releasing a new version](#releasing-a-new-version)).
@@ -348,6 +364,9 @@ docs/
   design.md                  why it is built this way
   lessons.md                 rules learned in production
   specialists.md             adding your own Review or QA checkers
+  claude-code-notes.md       what the Claude Code docs imply; improvement backlog
+evals/                       claude plugin eval cases
+.claude/CLAUDE.md            instructions for working on the plugin itself
 ```
 
 Every skill except `init`, `doctor` and `production-line` is hidden
@@ -360,6 +379,15 @@ The plugin owns the agents, skills and adapters; they upgrade with it. The
 project owns what `init` writes (`AGENTS.md`, `CLAUDE.md`,
 `.claude/settings.json`, `docs/product/`) and everything the team adds
 later.
+
+## Developing the plugin
+
+Behavior lives in prompts, so the tests are `claude plugin eval` cases in
+`evals/`. Validate with `claude plugin validate . --strict` and run the
+cases a change touches; see [.claude/CLAUDE.md](.claude/CLAUDE.md) for the commands and the
+rules for writing prompts. Planned improvements, each tied to the Claude
+Code doc or blog post it comes from, are in
+[docs/claude-code-notes.md](docs/claude-code-notes.md).
 
 ## Releasing a new version
 
