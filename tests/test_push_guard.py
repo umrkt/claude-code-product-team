@@ -1,0 +1,191 @@
+"""Tests for hooks/push_guard.py, run as Claude Code would run it."""
+
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+
+SCRIPT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "hooks", "push_guard.py")
+
+AGENTS = """<!-- product-team:begin -->
+## Project
+- Name: Demo
+- Default branch: main
+<!-- product-team:end -->
+
+## Team rules
+
+## Ask before release
+<!-- One glob per line. -->
+- `*migrations/*`
+- `*package.json`
+"""
+
+
+def git(cwd, *args):
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+        cwd=cwd, check=True, capture_output=True,
+    )
+
+
+def write(cwd, path, text):
+    full = os.path.join(cwd, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w") as f:
+        f.write(text)
+
+
+def commit(cwd, path, text):
+    write(cwd, path, text)
+    git(cwd, "add", "-A")
+    git(cwd, "commit", "-qm", "change " + path)
+
+
+def run_guard(cwd, command, tool="Bash"):
+    payload = {"tool_name": tool, "tool_input": {"command": command}, "cwd": cwd,
+               "hook_event_name": "PreToolUse"}
+    result = subprocess.run(["python3", "-I", SCRIPT], input=json.dumps(payload),
+                            capture_output=True, text=True)
+    return result
+
+
+def decision(result):
+    if not result.stdout.strip():
+        return None
+    return json.loads(result.stdout)["hookSpecificOutput"]
+
+
+class PushGuardTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.origin = os.path.join(self.tmp.name, "origin.git")
+        self.repo = os.path.join(self.tmp.name, "repo")
+        git(self.tmp.name, "init", "-q", "--bare", "-b", "main", self.origin)
+        os.makedirs(self.repo)
+        git(self.repo, "init", "-q", "-b", "main")
+        git(self.repo, "remote", "add", "origin", self.origin)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def push_initial(self, agents=AGENTS):
+        commit(self.repo, "AGENTS.md", agents)
+        git(self.repo, "push", "-q", "origin", "main")
+        git(self.repo, "remote", "set-head", "origin", "main")
+
+    def test_asks_when_push_to_default_touches_listed_path(self):
+        self.push_initial()
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        result = run_guard(self.repo, "git push origin main")
+
+        out = decision(result)
+        self.assertEqual(out["permissionDecision"], "ask")
+        self.assertIn("db/migrations/001.sql", out["permissionDecisionReason"])
+        self.assertEqual(result.returncode, 0)
+
+    def test_passes_when_push_touches_only_unlisted_paths(self):
+        self.push_initial()
+        commit(self.repo, "src/app.js", "x")
+
+        result = run_guard(self.repo, "git push origin main")
+
+        self.assertIsNone(decision(result))
+        self.assertEqual(result.returncode, 0)
+
+    def test_asks_for_head_refspec_and_bare_push(self):
+        self.push_initial()
+        git(self.repo, "branch", "--set-upstream-to=origin/main")
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        results = [run_guard(self.repo, c) for c in
+                   ("git push origin HEAD:main", "git push", "git push origin")]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask")
+
+    def test_asks_for_push_inside_compound_command_or_with_dash_c(self):
+        self.push_initial()
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        results = [run_guard(self.repo, c) for c in (
+            "git status && git push origin main",
+            "true; git push origin main",
+            "git -C " + self.repo + " push origin main",
+        )]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask")
+
+    def test_ignores_push_to_feature_branch(self):
+        self.push_initial()
+        git(self.repo, "checkout", "-q", "-b", "feature/ACME-1-x")
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        result = run_guard(self.repo, "git push origin feature/ACME-1-x")
+
+        self.assertIsNone(decision(result))
+
+    def test_ignores_non_push_commands(self):
+        self.push_initial()
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        results = [run_guard(self.repo, c) for c in ("git status", "git pushx origin main")]
+
+        for r in results:
+            self.assertIsNone(decision(r))
+
+    def test_asks_when_push_changes_the_list_itself(self):
+        self.push_initial()
+        write(self.repo, "AGENTS.md", AGENTS.replace("- `*migrations/*`\n", ""))
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        result = run_guard(self.repo, "git push origin main")
+
+        out = decision(result)
+        self.assertEqual(out["permissionDecision"], "ask")
+        self.assertIn("Ask before release list", out["permissionDecisionReason"])
+
+    def test_asks_when_listed_file_is_renamed_away(self):
+        self.push_initial()
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+        git(self.repo, "push", "-q", "origin", "main")
+        git(self.repo, "mv", "db/migrations/001.sql", "db/old.sql")
+        git(self.repo, "commit", "-qm", "move")
+
+        result = run_guard(self.repo, "git push origin main")
+
+        self.assertEqual(decision(result)["permissionDecision"], "ask")
+
+    def test_passes_when_origin_has_no_section(self):
+        self.push_initial(AGENTS.split("## Ask before release")[0])
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        result = run_guard(self.repo, "git push origin main")
+
+        self.assertIsNone(decision(result))
+
+    def test_passes_without_origin_ref_or_repo(self):
+        plain = os.path.join(self.tmp.name, "plain")
+        os.makedirs(plain)
+
+        results = [run_guard(plain, "git push origin main"),
+                   run_guard(self.repo, "git push origin main")]
+
+        for r in results:
+            self.assertIsNone(decision(r))
+            self.assertEqual(r.returncode, 0)
+
+    def test_ignores_other_tools(self):
+        self.push_initial()
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        result = run_guard(self.repo, "git push origin main", tool="Edit")
+
+        self.assertIsNone(decision(result))
+
+
+if __name__ == "__main__":
+    unittest.main()

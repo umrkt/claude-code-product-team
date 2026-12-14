@@ -175,10 +175,26 @@ Releases stay a local `--no-ff` merge, a test run and a direct push of the
 default branch. `doctor` fails when the default branch is protected against
 that push; a pull-request release flow is out of scope.
 
+Releases have two risk tiers. A task is high risk when its diff touches a
+path on the project's `## Ask before release` list in `AGENTS.md`, or when
+the Reviewer rates it high. A low-risk task releases on the standing
+authorization. A high-risk task waits in `Waiting For Release` with a
+`Question for the user:` comment until the user says yes, as in Anthropic's
+risk tiers, where an agent's approval never counts as a person's. The
+plugin's `PreToolUse` hook (`hooks/push_guard.py`) backs the path list: a
+push to the default branch that changes a listed file, or the list itself,
+becomes a permission prompt the PO cannot answer. It reads the list from
+the pushed `AGENTS.md`, so shortening the list does not take effect in the
+same push. A push from outside Claude Code is not seen; branch protection
+would be the git-level lock, and it would end the direct push.
+
 ## Non-goals
 
 - No custom control code, state database, evidence hashing or enforcement
-  hooks.
+  hooks, with one exception: the push guard (see "Authorization"). It is
+  one small script with no state that turns a risky push into the user's
+  permission prompt, because "ask the user first" written only in a prompt
+  is not enough for the one step the user never reviews.
 - No new core roles beyond PO, Developer, Reviewer, QA and Researcher;
   projects extend the team with specialists.
 - Anti-goal: infrastructure progress reported as product progress. If the

@@ -73,3 +73,13 @@ only way to tell who said what.
 Rules drift and costs creep in. A short retro every 15 finished tasks, from
 tracker and git data rather than memory, with at most five actions, keeps the
 setup honest.
+
+## Risky releases wait for the user
+
+The PO merged and pushed every task, and nobody read what it pushed, so a
+migration or an auth change could reach the default branch unseen.
+Anthropic's own review tiers let low-risk changes merge on automated checks
+and keep a person on risky ones, because an agent's approval never counts as
+a person's. A rule written only in the PO's prompt can be missed, so a
+`PreToolUse` hook turns a push that changes a file on the `Ask before
+release` list into the user's permission prompt.

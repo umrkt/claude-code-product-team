@@ -19,6 +19,9 @@ because a `CLAUDE.md` at the plugin root fails `claude plugin validate --strict`
 - `skills/`: `init`, `doctor`, `production-line` are user-facing; every other
   skill is `user-invocable: false` and loaded with the Skill tool or a
   `skills:` preload.
+- `hooks/`: `hooks.json` and `push_guard.py`, the one hook (asks the user
+  before a push to the default branch that changes a listed file).
+  `tests/`: its `unittest` tests.
 - `evals/<case>/`: `claude plugin eval` cases (`case.yaml`, `scaffold.sh`,
   `graders/`). `evals/results/` holds run output.
 - `docs/design.md` (why), `docs/lessons.md` (rules learned in production),
@@ -32,6 +35,8 @@ because a `CLAUDE.md` at the plugin root fails `claude plugin validate --strict`
 - Run the eval cases the change touches:
   `claude plugin eval . --case '<name>' --runs 1 --scaffold --trust-plugin --no-publish`.
   Before calling a change done, run them with `--runs 3 --threshold 1.0`.
+- The hook's tests: `python3 -I -m unittest discover -s tests`. A hook
+  change gets a failing test there first.
 - A behavior change gets an eval case first; run it against the unchanged
   plugin and watch it fail.
 - Evals cannot answer questions or reach a real tracker. The end-to-end

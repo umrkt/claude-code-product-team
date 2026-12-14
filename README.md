@@ -3,7 +3,8 @@
 A Claude Code plugin that turns a repository into a small software team of
 Claude Code agents. It is built only from native Claude Code features: a main
 agent, four subagents, a few skills and some Markdown rule files. No custom
-control code, no state database, no hooks.
+control code and no state database; one small hook asks you before a risky
+release.
 
 You act as CEO/CTO. You talk only to the **Product Owner (PO)**. You say
 "continue production" or "give me a status report", and you follow the work
@@ -117,6 +118,10 @@ sent back again: the PO stops and asks you. The PO's own work is checked too:
   [Trackers](#trackers)).
 - The default branch must accept a direct push from you: releases are a
   local `--no-ff` merge pushed straight to it, not a pull request.
+- `python3` on the `PATH`: the push guard hook runs with it. A push to the
+  default branch that changes a file on the `## Ask before release` list in
+  `AGENTS.md` shows you a permission prompt; the PO asks you about such
+  tasks first.
 - Agent teams left off (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` unset). With
   teams on, Claude Code can launch a named worker as a teammate, which does
   not get its preloaded skills and can message the other workers.
@@ -348,6 +353,8 @@ managed settings or a `PreToolUse` hook, not from this agent-visible file.
   plugin.json                plugin name and version
   marketplace.json           marketplace product-team-plugins, one entry
 agents/                      po, developer, reviewer, qa, researcher
+hooks/                       push guard: asks you before a risky release
+tests/                       the push guard's unittest tests
 skills/
   init/                      /product-team:init setup wizard
   init-templates/            files init writes (AGENTS.md, CLAUDE.md, DECISIONS.md, settings)
