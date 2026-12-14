@@ -152,6 +152,12 @@ Matching:
 - **product-team at project scope:** `.claude/settings.json` has
   `"enabledPlugins": { "product-team@product-team-plugins": true }`. Fix:
   `/plugin install product-team@product-team-plugins --scope project`.
+- **main agent:** `.claude/settings.json` has `"agent": "product-team:po"`.
+  If not: `FAIL — main agent — .claude/settings.json does not set "agent":
+  "product-team:po" (the plugin's own agent setting is deprecated); add it
+  yourself or re-run /product-team:init. If you start sessions with claude
+  --agent product-team:po or set it in .claude/settings.local.json, keep doing
+  so; teammates still need it in .claude/settings.json`.
 - **superpowers:** your available skills list contains `superpowers:`
   skills. If not: `FAIL — superpowers — not enabled; install it with
   /plugin install superpowers@claude-plugins-official and restart Claude
@@ -189,7 +195,7 @@ Use these check names: `git repository`, `origin`, `clean tree`,
 `tracker login`, `tracker project`, `tracker statuses`, `Build command`,
 `Test command`, `Format check command`, `Run product`,
 `allowlist: tracker`, `allowlist: <name> command`, `product-team plugin`,
-`superpowers`, `branch protection`.
+`main agent`, `superpowers`, `branch protection`.
 
 The last line is exactly `READY` when no line is `FAIL` (`PENDING` lines
 are allowed), otherwise `NOT READY`. Nothing comes after it.

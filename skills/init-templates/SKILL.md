@@ -117,6 +117,7 @@ decision is made, in chat or in a task.
       "Write(.claude/worktrees/**/.claude/**)"
     ]
   },
+  "agent": "product-team:po",
   "extraKnownMarketplaces": {
     "product-team-plugins": {
       "source": {

@@ -1,0 +1,74 @@
+#!/bin/bash
+# An initialised greenfield repo on GitHub whose settings lack "agent" (set up before init wrote it). No network.
+set -e
+git init -q -b main
+printf '# App\n\nA new app, no code yet.\n' > README.md
+cat > AGENTS.md <<'MD'
+<!-- product-team:begin -->
+## Project
+- Name: App
+- Chat language: English
+- Default branch: main
+
+## Product goal
+A small command-line tool that turns CSV files into Markdown tables, for
+developers who write docs. Working means any valid CSV gives a table that
+renders the same data.
+
+## Tracker
+- Adapter: github-gh
+- Repo: example/app
+- CLI: /usr/local/bin/gh
+
+## Commands
+- Build: pending
+- Test: pending
+- Format check: pending
+- Run product: pending
+
+## QA output types
+- CLI output: run the tool on sample CSV files and compare with the expected tables.
+<!-- product-team:end -->
+
+## Specialists
+<!-- name — stage (Review | QA) — when it runs -->
+
+## Team rules
+<!-- project rules the PO records from chat -->
+MD
+mkdir -p .claude
+cat > .claude/settings.json <<'JSON'
+{
+  "permissions": {
+    "allow": [
+      "Bash(git *)",
+      "Bash(python3 *)",
+      "WebFetch",
+      "WebSearch",
+      "Edit(.claude/worktrees/**)",
+      "Write(.claude/worktrees/**)",
+      "Bash(gh issue *)",
+      "Bash(gh label *)",
+      "Bash(gh auth status*)",
+      "Bash(gh api repos/*)"
+    ],
+    "deny": [
+      "Bash(sudo *)",
+      "Bash(git push --force*)",
+      "Edit(.claude/settings.json)",
+      "Write(.claude/settings.json)",
+      "Edit(.claude/settings.local.json)",
+      "Write(.claude/settings.local.json)"
+    ]
+  },
+  "enabledPlugins": {
+    "product-team@product-team-plugins": true
+  }
+}
+JSON
+printf '/.claude/worktrees/\n/.claude/settings.local.json\n' > .gitignore
+git add README.md AGENTS.md .claude/settings.json .gitignore
+git -c user.name=eval -c user.email=eval@example.com commit -qm "Set up product team"
+git remote add origin https://github.com/example/app.git
+git update-ref refs/remotes/origin/main HEAD
+git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main

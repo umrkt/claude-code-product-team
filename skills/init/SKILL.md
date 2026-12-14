@@ -292,6 +292,12 @@ and deny rule the user has, add the missing ones (no duplicates), keep the
 user's `defaultMode` if set, and add `enabledPlugins` /
 `extraKnownMarketplaces` entries next to the user's.
 
+`"agent": "product-team:po"` makes the PO the main agent of every session
+in this project; the plugin's own `agent` setting is deprecated, so the
+project must set it. If the user's settings already name another `agent`,
+keep theirs in the preview and ask under **Questions** whether to replace
+it: the team does not run without the PO as the main agent.
+
 The settings `init` writes deny `Edit` and `Write` on
 `.claude/settings.json`, so on a re-run (or whenever writing it is denied)
 `init` cannot change it: show the merged file, ask the user to apply it

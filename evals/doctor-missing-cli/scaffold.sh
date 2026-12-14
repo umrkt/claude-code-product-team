@@ -76,6 +76,7 @@ cat > .claude/settings.json <<'JSON'
       "Write(.claude/settings.local.json)"
     ]
   },
+  "agent": "product-team:po",
   "enabledPlugins": {
     "product-team@product-team-plugins": true
   }
