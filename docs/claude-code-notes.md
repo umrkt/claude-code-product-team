@@ -93,9 +93,11 @@ the gap is real.
    **Done:** `init` writes `"agent": "product-team:po"` and `doctor` has a
    `main agent` check (evals `init-node-github`, `doctor-main-agent-missing`).
    The plugin's own `settings.json` is removed (eval
-   `plugin-no-main-agent`). An entry skill and a compaction hook are still
-   open; see
+   `plugin-no-main-agent`). An entry skill is deferred until the team runs
+   where the `agent` setting is ignored (Cowork cloud, hosted sessions); see
    [research/plugin-main-agent/report.md](research/plugin-main-agent/report.md).
+   The PO stays the main session, with no CEO or CTO agent above it; see
+   [research/main-session-po-or-cto/report.md](research/main-session-po-or-cto/report.md).
 1. **Release the verified commit, not the branch name** (verified gap).
    `release` merges `feature/<key>-<slug>` but never checks that the branch
    is still at the `COMMIT` QA verified, or that Review and QA saw the same
@@ -135,7 +137,10 @@ the gap is real.
    --short`. It enforces nothing, which fits the design's no-enforcement
    rule, but it is the first hook, so `design.md`'s non-goals need a
    sentence on context hooks. **(verify** the plugin hook format with
-   `claude plugin validate`.)
+   `claude plugin validate`.) **Deferred:** no PO has been seen losing its
+   place after compaction, compaction already re-attaches invoked skills
+   (so `team-rules` survives), and re-running `resume` could dispatch a task
+   whose background agent is still running.
 
 ### Medium
 

@@ -108,6 +108,15 @@ block in `AGENTS.md` (by hand, or with `claude --agent`), it refuses to work
 and only points to `/product-team:init`. See
 [research/plugin-main-agent/report.md](research/plugin-main-agent/report.md).
 
+The PO stays the session the user talks to; there is no CEO or CTO agent
+above it. Every way of running the PO below another session costs it
+something: as a subagent it loses `AskUserQuestion` and `Workflow`, as an
+agent-team teammate its own subagents run in the foreground only, and as a
+separate background session the session above can message it but not
+approve its prompts. A status view is the `status-report` skill, not a
+role. See
+[research/main-session-po-or-cto/report.md](research/main-session-po-or-cto/report.md).
+
 ## Tracker adapters
 
 Steps name tracker operations (`auth-check`, `list-open`, `read`,
