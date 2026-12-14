@@ -92,8 +92,9 @@ the gap is real.
    install risk: a project without the setting never gets the PO.
    **Done:** `init` writes `"agent": "product-team:po"` and `doctor` has a
    `main agent` check (evals `init-node-github`, `doctor-main-agent-missing`).
-   Removing the plugin's own `settings.json`, an entry skill and a compaction
-   hook are still open; see
+   The plugin's own `settings.json` is removed (eval
+   `plugin-no-main-agent`). An entry skill and a compaction hook are still
+   open; see
    [research/plugin-main-agent/report.md](research/plugin-main-agent/report.md).
 1. **Release the verified commit, not the branch name** (verified gap).
    `release` merges `feature/<key>-<slug>` but never checks that the branch

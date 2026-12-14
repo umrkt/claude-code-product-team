@@ -143,11 +143,12 @@ Run these inside Claude Code, in your project's repository.
 
 3. Restart Claude Code in the repository.
 
-Install at project scope only. The plugin makes the PO the main agent, so a
-user-scope install makes every Claude Code session on your machine the PO,
-in every repository. In a repository that was never set up with `init`, the
-PO does nothing but tell you to run `/product-team:init` or to disable the
-plugin there.
+Install at project scope. The plugin itself does not change your sessions:
+the PO becomes the main agent only where the project's
+`.claude/settings.json` says `"agent": "product-team:po"`, which `init`
+writes. For one session elsewhere, run `claude --agent product-team:po`. If
+the PO starts in a repository that was never set up with `init`, it does
+nothing but tell you to run `/product-team:init`.
 
 ## Set up: `/product-team:init`
 
@@ -183,7 +184,8 @@ The setup wizard runs in the chat. It:
 
 7. then runs `/product-team:doctor`.
 
-`.claude/settings.json` also enables the plugin and names its marketplace,
+`.claude/settings.json` makes the PO the main agent
+(`"agent": "product-team:po"`). It also enables the plugin and names its marketplace,
 pinned to the plugin's released version (`v<version>`), so teammates who
 clone the repository are offered the same plugin.
 
@@ -345,7 +347,6 @@ managed settings or a `PreToolUse` hook, not from this agent-visible file.
 .claude-plugin/
   plugin.json                plugin name and version
   marketplace.json           marketplace product-team-plugins, one entry
-settings.json                makes the PO the main agent
 agents/                      po, developer, reviewer, qa, researcher
 skills/
   init/                      /product-team:init setup wizard

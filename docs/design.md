@@ -40,7 +40,7 @@ copying files and editing placeholders.
 
 | Role | How it runs | Responsibility |
 |---|---|---|
-| PO | main session (`agent` in the plugin's `settings.json`) | talks to the user, keeps the goal document, creates and orders tasks, runs the production line, merges and pushes, reports |
+| PO | main session (`agent` in the project's `.claude/settings.json`) | talks to the user, keeps the goal document, creates and orders tasks, runs the production line, merges and pushes, reports |
 | Developer | subagent, own git worktree | implements one task on a feature branch, test first, fixes findings |
 | Reviewer | subagent, read-only | fresh review of the diff (or plan) against the acceptance criteria; task review and decision review of the PO's work |
 | QA | subagent | fresh verification: build, tests, runs on real samples, negative paths |
@@ -77,8 +77,9 @@ the plugin; what the project accumulates lives in the project.
 
 **Plugin:** the five agents, the skills (`init`, `doctor`,
 `production-line`, `team-rules`), the tracker adapters and these docs. The
-plugin's root `settings.json` only makes `po` the main agent; a plugin
-cannot set permissions.
+plugin sets no settings: a plugin cannot set permissions, and a plugin's
+own `agent` setting is deprecated (Claude Code 2.1.323), so the project
+chooses its main agent.
 
 **Project**, written by `init` and owned by the project afterwards:
 
@@ -99,10 +100,13 @@ results) live in the plugin's `team-rules` skill, so they upgrade with the
 plugin. The workers preload it; the PO invokes it as its first step, because
 `skills:` preloading does not reach a main-thread agent.
 
-**Install scope.** Because the plugin sets the main agent, a user-scope
-install would make every session on the machine the PO. It is installed at
-project scope, and the PO refuses to work in a repository without the
-`product-team` block in `AGENTS.md`: it only points to `/product-team:init`.
+**Main agent.** `init` writes `"agent": "product-team:po"` into the
+project's `.claude/settings.json`, and `doctor` checks it. The plugin itself
+sets no main agent, so installing it, at any scope, changes no session on
+its own. If the PO is started in a repository without the `product-team`
+block in `AGENTS.md` (by hand, or with `claude --agent`), it refuses to work
+and only points to `/product-team:init`. See
+[research/plugin-main-agent/report.md](research/plugin-main-agent/report.md).
 
 ## Tracker adapters
 

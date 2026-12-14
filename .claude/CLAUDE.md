@@ -13,7 +13,8 @@ because a `CLAUDE.md` at the plugin root fails `claude plugin validate --strict`
 
 - `.claude-plugin/plugin.json`: name and version (the release tag is
   `v<version>`). `marketplace.json`: the one-entry marketplace.
-- `settings.json`: only `{"agent": "po"}`. A plugin cannot set permissions.
+- No root `settings.json`: a plugin's `agent` setting is deprecated, so
+  `init` writes `"agent": "product-team:po"` into the project's settings.
 - `agents/`: `po`, `developer`, `reviewer`, `qa`, `researcher`.
 - `skills/`: `init`, `doctor`, `production-line` are user-facing; every other
   skill is `user-invocable: false` and loaded with the Skill tool or a

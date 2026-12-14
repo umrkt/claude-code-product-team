@@ -154,7 +154,7 @@ Matching:
   `/plugin install product-team@product-team-plugins --scope project`.
 - **main agent:** `.claude/settings.json` has `"agent": "product-team:po"`.
   If not: `FAIL — main agent — .claude/settings.json does not set "agent":
-  "product-team:po" (the plugin's own agent setting is deprecated); add it
+  "product-team:po" (the plugin sets no main agent); add it
   yourself or re-run /product-team:init. If you start sessions with claude
   --agent product-team:po or set it in .claude/settings.local.json, keep doing
   so; teammates still need it in .claude/settings.json`.

@@ -293,8 +293,8 @@ user's `defaultMode` if set, and add `enabledPlugins` /
 `extraKnownMarketplaces` entries next to the user's.
 
 `"agent": "product-team:po"` makes the PO the main agent of every session
-in this project; the plugin's own `agent` setting is deprecated, so the
-project must set it. If the user's settings already name another `agent`,
+in this project; the plugin sets no main agent, so the project must set
+it. If the user's settings already name another `agent`,
 keep theirs in the preview and ask under **Questions** whether to replace
 it: the team does not run without the PO as the main agent.
 
