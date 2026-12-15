@@ -82,8 +82,12 @@ UNPARSED = None  # push arguments of a push that is not a plain command
 EXPANSION = re.compile(r"[$`\\]")
 OPERATOR = set(";&|()<>")
 MENTIONS_PUSH = re.compile(r"\bgit\b[\s\S]*\bpush\b")
-SHELLS = {"sh", "bash", "zsh", "dash", "env", "xargs", "sudo", "exec",
-          "command", "nohup", "time", "eval", "git"}
+# Programs that run another command or code given as arguments; a plain
+# command starting with one of these is checked for a push in its text.
+SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish", "env", "xargs", "sudo",
+          "exec", "command", "nohup", "time", "timeout", "nice", "ionice",
+          "stdbuf", "setsid", "caffeinate", "eval", "git", "python", "python3",
+          "node", "perl", "ruby", "php", "deno", "bun", "npx", "make"}
 
 
 def simple_words(command):

@@ -282,6 +282,19 @@ class PushGuardTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(decision(result)["permissionDecision"], "ask")
 
+    def test_asks_for_a_push_run_through_an_interpreter_or_wrapper(self):
+        self.push_initial()
+
+        results = [run_guard(self.repo, c) for c in (
+            "python3 -I -c 'import os; os.system(\"git push origin main\")'",
+            "node -e 'require(\"child_process\").execSync(\"git push origin main\")'",
+            "timeout 60 git push --force origin main",
+            "nice git push --force origin main",
+        )]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask", r.stdout)
+
     def test_passes_unreadable_push_outside_a_team_repo(self):
         plain = os.path.join(self.tmp.name, "plain")
         os.makedirs(plain)
