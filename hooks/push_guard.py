@@ -9,6 +9,7 @@ case. Always exits 0.
 
 import fnmatch
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -65,18 +66,25 @@ def patterns(body):
     return found
 
 
+WRAPPERS = {"env", "command", "exec", "nohup", "time", "sudo", "xargs"}
+SHELLS = {"sh", "bash", "zsh", "dash"}
+UNPARSED = None  # push arguments of a push that could not be read
+
+
 def git_pushes(command, cwd):
-    """(directory, push arguments) for each `git push` in a shell command,
-    including ones joined with ;, &&, || or | and `git -C <dir> push`."""
+    """(directory, push arguments) for each `git push` in a shell command:
+    joined with ;, &&, || or |, run through env, sh -c and the like, by a
+    path to git, or with `git -C <dir>`. A command that mentions push but
+    cannot be parsed yields (cwd, UNPARSED)."""
     try:
-        lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|")
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()")
         lexer.whitespace_split = True
         tokens = list(lexer)
     except ValueError:
-        return []
+        return [(cwd, UNPARSED)] if "push" in command else []
     segments, current = [], []
     for token in tokens:
-        if token and set(token) <= set(";&|"):
+        if token and set(token) <= set(";&|()"):
             segments.append(current)
             current = []
         else:
@@ -84,13 +92,26 @@ def git_pushes(command, cwd):
     segments.append(current)
     pushes = []
     for words in segments:
-        if not words or words[0] != "git":
+        i = 0
+        while i < len(words) and ("=" in words[i] and not words[i].startswith("-")
+                                  or os.path.basename(words[i]) in WRAPPERS
+                                  or words[i].startswith("-")):
+            i += 1
+        words = words[i:]
+        if not words:
+            continue
+        program = os.path.basename(words[0])
+        if program in SHELLS and "-c" in words[1:-1]:
+            inner = words[words.index("-c", 1) + 1]
+            pushes.extend(git_pushes(inner, cwd))
+            continue
+        if program != "git":
             continue
         where, i = cwd, 1
         while i < len(words) and words[i].startswith("-"):
             if words[i] in ("-C", "-c") and i + 1 < len(words):
                 if words[i] == "-C":
-                    where = words[i + 1]
+                    where = os.path.join(where, words[i + 1])
                 i += 2
             else:
                 i += 1
@@ -106,12 +127,14 @@ def push_source(push_args, default):
     refspecs = args[1:]
     if not refspecs:
         return "HEAD"
+    targets = (default, "refs/heads/" + default)
     for spec in refspecs:
         spec = spec.lstrip("+")
-        if spec == default:
-            return default
-        if spec.endswith(":" + default) or spec.endswith(":refs/heads/" + default):
-            return spec.split(":", 1)[0] or None
+        if spec in targets:
+            return spec
+        source, _, dest = spec.partition(":")
+        if dest in targets:
+            return source
     return None
 
 
@@ -141,8 +164,7 @@ def push_reasons(cwd, push_args):
     if agents is None:
         return []
     default = default_branch(agents)
-    source = push_source(push_args, default) if default else None
-    if source is None:
+    if not default:
         return []
     try:
         agents = git(cwd, "show", "origin/" + default + ":AGENTS.md")
@@ -151,13 +173,20 @@ def push_reasons(cwd, push_args):
     body = section(agents)
     if body is None:
         return []
+    if push_args is UNPARSED:
+        return ["could not read this push command"]
+    source = push_source(push_args, default)
+    if source is None:
+        return []
     try:
+        commit = git(cwd, "rev-parse", "--verify", "--quiet", "--end-of-options",
+                     source + "^{commit}").strip()
         changed = git(cwd, "diff", "--name-only", "--no-renames",
-                      "origin/" + default, source).splitlines()
+                      "origin/" + default, commit, "--").splitlines()
     except RuntimeError:
         return ["could not list the pushed files"]
     try:
-        local_body = section(git(cwd, "show", source + ":AGENTS.md"))
+        local_body = section(git(cwd, "show", commit + ":AGENTS.md"))
     except RuntimeError:
         local_body = None
     reasons = []

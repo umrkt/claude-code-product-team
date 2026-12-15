@@ -119,6 +119,30 @@ class PushGuardTest(unittest.TestCase):
         for r in results:
             self.assertEqual(decision(r)["permissionDecision"], "ask")
 
+    def test_asks_for_other_spellings_of_a_push_to_default(self):
+        self.push_initial()
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        results = [run_guard(self.repo, c) for c in (
+            "git push origin refs/heads/main",
+            "git push origin main:refs/heads/main",
+            "/usr/bin/git push origin main",
+            "env GIT_TRACE=0 git push origin main",
+            "GIT_TRACE=0 git push origin main",
+            "sh -c 'git push origin main'",
+            "git -C . push origin main",
+        )]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask")
+
+    def test_asks_when_the_pushed_source_cannot_be_resolved(self):
+        self.push_initial()
+
+        result = run_guard(self.repo, "git push origin --upload-pack=x:main nosuchref:main")
+
+        self.assertEqual(decision(result)["permissionDecision"], "ask")
+
     def test_ignores_push_to_feature_branch(self):
         self.push_initial()
         git(self.repo, "checkout", "-q", "-b", "feature/ACME-1-x")
