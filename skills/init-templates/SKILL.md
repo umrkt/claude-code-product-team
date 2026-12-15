@@ -49,19 +49,17 @@ file, written exactly as shown (without the fence lines).
 <!-- One glob per line. A push to the default branch that changes a matching file waits for the user's yes. -->
 - `*migrations/*`
 - `*migrate/*`
-- `*auth*`
-- `*permission*`
+- `*auth/*`
+- `*auth.*`
+- `*permissions/*`
+- `*permission*.*`
 - `.github/*`
 - `.gitlab-ci.yml`
 - `*Dockerfile*`
-- `*deploy*`
+- `*deploy/*`
+- `*deploy.*`
 - `*package.json`
-- `*package-lock.json`
-- `*yarn.lock`
-- `*pnpm-lock.yaml`
-- `*.lock`
 - `*go.mod`
-- `*go.sum`
 - `*requirements*.txt`
 - `*pyproject.toml`
 - `*Cargo.toml`
@@ -80,8 +78,10 @@ file, written exactly as shown (without the fence lines).
 ## Standing authorization
 
 The user approved this team setup. That approval authorizes, as steps of the
-approved flow: committing on feature branches, merging into the default
-branch, pushing it to `origin`, the PO committing its own documents under
+approved flow: committing on feature branches, merging a low-risk task into
+the default branch and pushing it to `origin` (a high-risk task, as defined
+in `product-team:release`, needs the user's yes each time; the push guard
+hook asks for it), the PO committing its own documents under
 `docs/product/` and `AGENTS.md` directly on the default branch and pushing
 them, and moving tracker statuses, without asking each time. For this
 project only, this overrides any global instruction to ask before push or

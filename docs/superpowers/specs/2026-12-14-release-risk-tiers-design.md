@@ -60,7 +60,10 @@ Two tiers, low and high. Considered:
 1. **Path list.** `init` writes a `## Ask before release` section outside
    the managed block of `AGENTS.md` (the project owns and edits it), with
    defaults: database migrations, auth and permissions, CI and deploy
-   config, dependency manifests and lock files, `.claude/`. Paths are glob
+   config, dependency manifests (not lock files, which change on routine
+   refreshes; a new dependency shows in the manifest), `.claude/`. Patterns
+   name folders and files (`*auth/*`, `*auth.*`), not substrings, so
+   `author.md` is not caught. Paths are glob
    patterns. `AGENTS.md` itself is not listed (the PO records team rules
    there); a change to the list section is caught by the hook (step 6).
 2. **Reviewer.** The code-review hand-back gains

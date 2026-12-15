@@ -83,3 +83,10 @@ and keep a person on risky ones, because an agent's approval never counts as
 a person's. A rule written only in the PO's prompt can be missed, so a
 `PreToolUse` hook turns a push that changes a file on the `Ask before
 release` list into the user's permission prompt.
+
+## Release the verified commit
+
+`release` merged the branch by name. Anything committed after QA passed
+(a late fix, a stray commit) would ship unreviewed. Review and QA now put
+the commit they checked in their tracker comment, and `release` stops and
+sends the task back to Review when the branch has moved past it.

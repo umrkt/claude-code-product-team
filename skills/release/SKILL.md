@@ -13,6 +13,37 @@ key in the tracker's form: `ACME-12` for Jira, `#12` for GitHub and GitLab.
 `12`).
 
 0. `git status --porcelain` must be empty; otherwise stop and report.
+
+Before merging, check what you would release. tracker: read the task's
+comments and take the latest `[Reviewer · round n]` and `[QA · round n]`
+comments (`run-task`).
+
+a. **The verified commit.** `git rev-parse --short=7 feature/<branch-key>-<slug>`
+   must equal the `@<sha>` of the latest QA comment, and the latest Reviewer
+   comment must carry the same `@<sha>`. Otherwise code reached the branch
+   that Review or QA did not see: tracker: move the task to `Review`,
+   comment `Branch moved past the verified commit; Review and QA again`, and
+   run Review and QA on the current HEAD (`product-team:run-task`). Do not
+   merge.
+b. **The risk.** The task is high risk when the latest Reviewer comment says
+   `RISK: high`, or when a file in
+   `git diff --name-only --no-renames origin/<default>...feature/<branch-key>-<slug>`
+   matches a pattern in `## Ask before release` of `AGENTS.md` (check this
+   yourself; the Reviewer may have missed it).
+c. **High risk needs the user.** Unless a `[User] approved release` comment
+   follows the latest QA comment: tracker: comment
+   `Question for the user: release <KEY>? High risk: <reason>; files: <the
+   listed files>`, leave the task in `Waiting For Release` and stop this
+   release. The task counts as blocked for the user, so its slot frees and
+   production goes on; ask about all waiting tasks together in your report.
+   When the user says yes, tracker: comment `[User] approved release` and
+   run this release again; the push then shows the user a permission prompt
+   from the push guard hook, which is expected. When the user says no,
+   their reason goes to the `developer` as a fix brief (`run-task`,
+   "Sending work back").
+
+Low risk, or approved: go on.
+
 1. `git fetch origin`, then `git pull --ff-only`.
 2. `git merge --no-ff feature/<branch-key>-<slug> -m "<KEY>: <summary>"`
    - Conflict → `git merge --abort`, tracker: move the task to

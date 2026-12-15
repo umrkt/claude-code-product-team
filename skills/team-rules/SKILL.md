@@ -64,8 +64,9 @@ The tracker named in `AGENTS.md` and git are the only state.
 
 - Branches, commits, tests, builds and runs of the product on samples.
 - Tracker status moves and comments in the approved flow.
-- Merging into the default branch and pushing it to `origin` (see
-  `CLAUDE.md`).
+- Merging a low-risk task into the default branch and pushing it to
+  `origin` (see `CLAUDE.md`). A high-risk task waits for the user's yes
+  (`product-team:release`).
 - Downloading build-time inputs (releases, package registries, public
   repositories) into git-ignored directories.
 

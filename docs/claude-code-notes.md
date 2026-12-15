@@ -105,6 +105,10 @@ the gap is real.
    Change: in `run-task`, QA must verify the commit Review passed; in
    `release`, `git rev-parse <branch>` must equal QA's `COMMIT` before the
    merge, else send it back through Review.
+   **Done:** Review and QA comments carry `@<sha>`, and `release` checks
+   both against the branch HEAD (eval `release-commit-mismatch`). The same
+   change added release risk tiers and the push guard hook; see
+   [superpowers/specs/2026-12-14-release-risk-tiers-design.md](superpowers/specs/2026-12-14-release-risk-tiers-design.md).
 2. **Guard against agent teams** (4). When
    `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` is set, a subagent dispatched
    with a `name` launches as a teammate: `skills:` is not applied (no
