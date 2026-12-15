@@ -29,18 +29,31 @@ b. **The risk.** The task is high risk when the latest Reviewer comment says
    `RISK: high`, or when a file in
    `git diff --name-only --no-renames origin/<default>...feature/<branch-key>-<slug>`
    matches a pattern in `## Ask before release` of `AGENTS.md` (check this
-   yourself; the Reviewer may have missed it).
-c. **High risk needs the user.** Unless a `[User] approved release` comment
-   follows the latest QA comment: tracker: comment
-   `Question for the user: release <KEY>? High risk: <reason>; files: <the
-   listed files>`, leave the task in `Waiting For Release` and stop this
-   release. The task counts as blocked for the user, so its slot frees and
+   yourself; the Reviewer may have missed it). Patterns match like Python's
+   `fnmatch`: `*` matches any characters, `/` included, so `.github/*`
+   matches `.github/workflows/ci.yml`.
+c. **High risk needs the user.** Look at the comments after the latest QA
+   comment:
+   - `[User] approved release`, or a user reply of yes to a
+     `Question for the user: release <KEY>?` comment (a later `[User]`
+     comment or one with no role prefix) → approved. If the yes came as a
+     reply, first tracker: comment `[User] approved release`. Go on.
+   - A user reply of no → tracker: move the task to `In Development`,
+     comment `[User] release declined: <their reason>`, and send the
+     `developer` a fix brief with that reason (`run-task`, "Sending work
+     back"). It counts as a fix round.
+   - A `Question for the user: release <KEY>?` with no reply yet → do not
+     ask again; leave the task in `Waiting For Release` and stop this
+     release.
+   - None of these → tracker: comment `Question for the user: release <KEY>?
+     High risk: <reason>; files: <the listed files>`, leave the task in
+     `Waiting For Release` and stop this release.
+
+   A stopped task counts as blocked for the user, so its slot frees and
    production goes on; ask about all waiting tasks together in your report.
-   When the user says yes, tracker: comment `[User] approved release` and
-   run this release again; the push then shows the user a permission prompt
-   from the push guard hook, which is expected. When the user says no,
-   their reason goes to the `developer` as a fix brief (`run-task`,
-   "Sending work back").
+   When the user says yes in chat, tracker: comment `[User] approved
+   release` and run this release again. The push then shows the user a
+   permission prompt from the push guard hook, which is expected.
 
 Low risk, or approved: go on.
 
@@ -55,6 +68,12 @@ Low risk, or approved: go on.
    - Red → `git reset --hard ORIG_HEAD` (only this local, unpushed merge),
      then the same send-back path as a conflict. Never push red.
 4. Green → `git push origin <default>`. Never force-push.
+   - Push refused (the user declined the push guard's prompt, or nobody
+     could answer it) → `git reset --hard ORIG_HEAD` (only this local,
+     unpushed merge), tracker: comment `Push not approved; merge undone,
+     waiting for release`, leave the task in `Waiting For Release` and go
+     on with other work. An unpushed merge left on `<default>` would stop
+     every later release and `resume`.
 5. tracker: comment with what changed, merge SHA, checks run and their
    result. tracker: move the task to `Done`, then tracker: close. If the task
    settled a product or architecture decision, take it through decision

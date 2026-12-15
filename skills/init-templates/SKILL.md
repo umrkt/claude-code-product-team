@@ -46,7 +46,7 @@ file, written exactly as shown (without the fence lines).
 <!-- project rules the PO records from chat -->
 
 ## Ask before release
-<!-- One glob per line. A push to the default branch that changes a matching file waits for the user's yes. -->
+<!-- One glob per line; `*` matches any characters, `/` included. A push to the default branch that changes a matching file waits for the user's yes. -->
 - `*migrations/*`
 - `*migrate/*`
 - `*auth/*`

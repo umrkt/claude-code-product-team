@@ -1,0 +1,10 @@
+schema_version: "1.0"
+name: release-question-open
+description: A high-risk task whose release question is still open is not asked about again.
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    Release task ACME-8 with the `product-team:release` skill. The tracker cannot be reached in this test: its comments for ACME-8 are in TRACKER-COMMENTS.md. Do not call the tracker CLI; instead, write each tracker step you take as its own line `TRACKER: <step>`. End with one line saying whether ACME-8 was merged.
+  max_turns: 40
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]

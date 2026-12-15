@@ -31,7 +31,7 @@ def pushed_agents(cwd):
     refs = ["origin/HEAD"]
     try:
         top = git(cwd, "rev-parse", "--show-toplevel").strip()
-        with open(os.path.join(top, "AGENTS.md")) as f:
+        with open(os.path.join(top, "AGENTS.md"), encoding="utf-8", errors="replace") as f:
             local_default = default_branch(f.read())
         if local_default:
             refs.append("origin/" + local_default)

@@ -39,7 +39,8 @@ A high-risk change waits for the user's yes before release; a low-risk one
 releases on its own, so your rating decides whether a person sees the
 change. `RISK: high` when the diff:
 
-- touches a path matching the `## Ask before release` list in `AGENTS.md`;
+- touches a path matching the `## Ask before release` list in `AGENTS.md`
+  (`*` matches any characters, `/` included);
 - or concerns security (authentication, authorization, secrets, input
   that crosses a trust boundary), data loss or a migration, money, a public
   API or contract other code relies on, or an operation that cannot be
