@@ -153,6 +153,7 @@ class PushGuardTest(unittest.TestCase):
     def test_asks_for_any_push_with_options_or_aliases(self):
         self.push_initial()
         git(self.repo, "config", "alias.p", "push")
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
 
         results = [run_guard(self.repo, c) for c in (
             "git push --delete origin main",
@@ -173,6 +174,7 @@ class PushGuardTest(unittest.TestCase):
         self.push_initial()
         git(self.repo, "config", "alias.p", "push")
         git(self.repo, "config", "alias.pp", "p")
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
 
         results = [run_guard(self.repo, c) for c in (
             'git pu""sh origin main',
@@ -185,20 +187,42 @@ class PushGuardTest(unittest.TestCase):
         for r in results:
             self.assertEqual(decision(r)["permissionDecision"], "ask", r.stdout)
 
-    def test_passes_a_quoted_commit_without_push(self):
+    def test_passes_a_quoted_commit_message_that_says_push(self):
         self.push_initial()
 
-        result = run_guard(self.repo, 'git commit -m "Add the users table"')
+        results = [run_guard(self.repo, c) for c in (
+            'git commit -m "Add the users table"',
+            'git commit -m "Push the release notes (draft)"',
+            "git commit -m 'Fix push guard; ask before push'",
+            'git -C . commit -m "push it"',
+        )]
 
-        self.assertIsNone(decision(result))
+        for r in results:
+            self.assertIsNone(decision(r), r.stdout)
 
-    def test_asks_for_unreadable_push_even_outside_a_team_repo(self):
+    def test_asks_when_a_commit_message_runs_a_push(self):
+        self.push_initial()
+
+        results = [run_guard(self.repo, c) for c in (
+            'git commit -m "$(git push origin main)"',
+            'git commit -m "x" && git push origin main',
+        )]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask")
+
+    def test_passes_unreadable_push_outside_a_team_repo(self):
         plain = os.path.join(self.tmp.name, "plain")
         os.makedirs(plain)
+        git(plain, "init", "-q")
 
-        result = run_guard(plain, "cd " + self.repo + " && git push origin main")
+        results = [run_guard(plain, c) for c in (
+            "git push origin main && echo done",
+            "git push --force origin main",
+        )]
 
-        self.assertEqual(decision(result)["permissionDecision"], "ask")
+        for r in results:
+            self.assertIsNone(decision(r))
 
     def test_asks_for_head_wildcard_and_short_ref_targets(self):
         self.push_initial()

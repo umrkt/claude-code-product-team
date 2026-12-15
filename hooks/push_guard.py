@@ -10,6 +10,7 @@ case. Always exits 0.
 import fnmatch
 import json
 import re
+import shlex
 import os
 import subprocess
 import sys
@@ -67,18 +68,36 @@ def patterns(body):
 
 
 UNPARSED = None  # push arguments of a push that is not a plain command
-PLAIN = re.compile(r"[A-Za-z0-9_./:@+=,\- ]*")
+EXPANSION = re.compile(r"[$`\\\n\r]")
+OPERATOR = set(";&|()<>")
 MENTIONS_PUSH = re.compile(r"\bgit\b[\s\S]*\bpush\b")
 
 
+def simple_words(command):
+    """The words of a single command with no shell operators or expansions
+    outside quotes (a quoted commit message is one word), or None."""
+    if EXPANSION.search(command):
+        return None
+    try:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()<>")
+        lexer.whitespace_split = True
+        lexer.commenters = ""
+        words = list(lexer)
+    except ValueError:
+        return None
+    if any(w and set(w) <= OPERATOR for w in words):
+        return None
+    return words
+
+
 def git_pushes(command, cwd):
-    """(directory, push arguments) for the command. Only a plain
-    `git [-C <dir>] push <remote> <refspec>...` is read: no shell syntax,
-    no quoting, no push options, no other global options. Any other
-    command that mentions git and push, or runs a git alias that pushes,
-    yields (cwd, UNPARSED), so it is asked about, not parsed as a shell
-    or git might."""
-    words = command.split() if PLAIN.fullmatch(command) else None
+    """(directory, push arguments) for the command. Only a single
+    `git [-C <dir>] <subcommand> ...` is read; quoted arguments such as a
+    commit message are taken as data. A push with options, a git alias
+    that pushes, or any other command that mentions git and push yields
+    (cwd, UNPARSED), so it is asked about, not parsed as a shell or git
+    might."""
+    words = simple_words(command)
     if words and os.path.basename(words[0]) == "git":
         where, i = cwd, 1
         while i + 1 < len(words) and words[i] == "-C":
@@ -92,8 +111,7 @@ def git_pushes(command, cwd):
                 return [(where, args)]
             if sub in pushing_aliases(where):
                 return [(cwd, UNPARSED)]
-            if "push" not in words:
-                return []
+            return []
     bare = re.sub(r"[\"'\\]", "", command)
     if MENTIONS_PUSH.search(bare):
         return [(cwd, UNPARSED)]
@@ -169,11 +187,19 @@ def check(data):
     reasons = []
     for where, push_args in git_pushes(command, cwd):
         if push_args is UNPARSED:
-            reasons.append("could not read this push command; check where it pushes")
+            if has_release_list(where):
+                reasons.append("could not read this push command; check where it pushes")
         else:
             reasons.extend(push_reasons(where, push_args))
     if reasons:
         ask("; ".join(reasons))
+
+
+def has_release_list(cwd):
+    """Whether this repository's pushed AGENTS.md has the list, so the
+    guard applies here; projects without the team setup are left alone."""
+    agents = pushed_agents(cwd)
+    return agents is not None and section(agents) is not None
 
 
 def push_reasons(cwd, push_args):
