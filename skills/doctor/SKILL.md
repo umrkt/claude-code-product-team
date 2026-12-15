@@ -68,7 +68,7 @@ Run each as its own Bash call:
   `git rev-list --count origin/<default branch>..<default branch>` (ahead)
   and `git rev-list --count <default branch>..origin/<default branch>`
   (behind). Fix: only ahead → "run `! git push origin <default branch>`";
-  only behind → "run `! git pull --ff-only`"; both (diverged) → "local and
+  only behind → "run `! git pull --ff-only origin <default branch>`"; both (diverged) → "local and
   `origin` have diverged; reconcile them yourself" (no command). Do not
   fetch.
 

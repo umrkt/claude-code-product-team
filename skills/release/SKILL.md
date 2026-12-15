@@ -57,7 +57,8 @@ c. **High risk needs the user.** Look at the comments after the latest QA
 
 Low risk, or approved: go on.
 
-1. `git fetch origin`, then `git pull --ff-only`.
+1. `git fetch origin`, then `git pull --ff-only origin <default>` (name the
+   remote and branch: the default branch may have no upstream set).
 2. `git merge --no-ff feature/<branch-key>-<slug> -m "<KEY>: <summary>"`
    - Conflict → `git merge --abort`, tracker: move the task to
      `In Development`, send the `developer` a fix brief to rebase on the

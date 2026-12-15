@@ -90,3 +90,10 @@ release` list into the user's permission prompt.
 (a late fix, a stray commit) would ship unreviewed. Review and QA now put
 the commit they checked in their tracker comment, and `release` stops and
 sends the task back to Review when the branch has moved past it.
+
+## Name the remote and branch in a pull
+
+`init` had the user push the first commit without `-u`, so the default
+branch had no upstream and a plain `git pull --ff-only` in `release` failed.
+Skills now pull with `origin <default>`, which works with or without an
+upstream, and `init` asks for `git push -u` so the user's own pulls work too.

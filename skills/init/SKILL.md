@@ -214,7 +214,8 @@ Only after the user agrees:
    when it changed, whoever applied it, and `.gitignore`), then
    `git commit -m "Set up product team"`. Never run `git push`.
 4. Tell the user to push the commit themselves with
-   `! git push origin <default branch>`, and wait until they say it is
+   `! git push -u origin <default branch>` (`-u` sets the upstream, so a
+   plain `git pull` works later), and wait until they say it is
    done. If they report the push was rejected, note it; `doctor` explains
    branch protection.
 5. Then invoke `/product-team:doctor` and show its report.

@@ -184,7 +184,7 @@ The setup wizard runs in the chat. It:
    to push the commit yourself and waits:
 
    ```text
-   ! git push origin <default branch>
+   ! git push -u origin <default branch>
    ```
 
 7. then runs `/product-team:doctor`.
