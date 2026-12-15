@@ -101,17 +101,19 @@ def git_pushes(command, cwd):
     if words and os.path.basename(words[0]) == "git":
         where, i = cwd, 1
         while i + 1 < len(words) and words[i] == "-C":
-            where = os.path.join(where, words[i + 1])
+            where = os.path.join(where, os.path.expanduser(words[i + 1]))
             i += 2
         if i < len(words) and not words[i].startswith("-"):
             sub, args = words[i], words[i + 1:]
             if sub == "push":
                 if any(a.startswith("-") for a in args):
-                    return [(cwd, UNPARSED)]
+                    return [(where, UNPARSED)]
                 return [(where, args)]
             if sub in pushing_aliases(where):
-                return [(cwd, UNPARSED)]
-            return []
+                return [(where, UNPARSED)]
+            if sub in DATA_SUBCOMMANDS:
+                return []
+        cwd = where
     bare = re.sub(r"[\"'\\]", "", command)
     if MENTIONS_PUSH.search(bare):
         return [(cwd, UNPARSED)]
@@ -120,6 +122,15 @@ def git_pushes(command, cwd):
         if any(w in names for w in re.split(r"[\s;&|()`$<>{}!]+", bare)):
             return [(cwd, UNPARSED)]
     return []
+
+
+# Subcommands whose arguments are data (a message, a path, a ref), never a
+# command to run, so the word push in them is not a push.
+DATA_SUBCOMMANDS = {
+    "add", "branch", "checkout", "commit", "diff", "fetch", "log", "merge",
+    "mv", "pull", "rebase", "reset", "restore", "rev-parse", "rm", "show",
+    "stash", "status", "switch", "tag", "worktree",
+}
 
 
 def pushing_aliases(cwd):

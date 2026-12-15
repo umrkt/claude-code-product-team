@@ -211,6 +211,20 @@ class PushGuardTest(unittest.TestCase):
         for r in results:
             self.assertEqual(decision(r)["permissionDecision"], "ask")
 
+    def test_asks_for_pushes_run_through_other_git_commands_or_dirs(self):
+        self.push_initial()
+        plain = os.path.join(self.tmp.name, "plain")
+        os.makedirs(plain)
+        git(plain, "init", "-q")
+
+        results = [
+            run_guard(self.repo, 'git submodule foreach "git push origin main"'),
+            run_guard(plain, "git -C " + self.repo + " push --force origin main"),
+        ]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask", r.stdout)
+
     def test_passes_unreadable_push_outside_a_team_repo(self):
         plain = os.path.join(self.tmp.name, "plain")
         os.makedirs(plain)
