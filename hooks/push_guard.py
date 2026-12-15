@@ -9,6 +9,7 @@ case. Always exits 0.
 
 import fnmatch
 import json
+import re
 import os
 import shlex
 import subprocess
@@ -66,47 +67,23 @@ def patterns(body):
     return found
 
 
-WRAPPERS = {"env", "command", "exec", "nohup", "time", "sudo", "xargs"}
-SHELLS = {"sh", "bash", "zsh", "dash"}
-UNPARSED = None  # push arguments of a push that could not be read
+UNPARSED = None  # push arguments of a push that is not a plain command
+SHELL_SYNTAX = re.compile(r"[;&|()<>`$\\\n\r{}!]")
+MENTIONS_PUSH = re.compile(r"\bgit\b[\s\S]*\bpush\b")
 
 
 def git_pushes(command, cwd):
-    """(directory, push arguments) for each `git push` in a shell command:
-    joined with ;, &&, || or |, run through env, sh -c and the like, by a
-    path to git, or with `git -C <dir>`. A command that mentions push but
-    cannot be parsed yields (cwd, UNPARSED)."""
-    try:
-        lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()")
-        lexer.whitespace_split = True
-        tokens = list(lexer)
-    except ValueError:
-        return [(cwd, UNPARSED)] if "push" in command else []
-    segments, current = [], []
-    for token in tokens:
-        if token and set(token) <= set(";&|()"):
-            segments.append(current)
-            current = []
-        else:
-            current.append(token)
-    segments.append(current)
-    pushes = []
-    for words in segments:
-        i = 0
-        while i < len(words) and ("=" in words[i] and not words[i].startswith("-")
-                                  or os.path.basename(words[i]) in WRAPPERS
-                                  or words[i].startswith("-")):
-            i += 1
-        words = words[i:]
-        if not words:
-            continue
-        program = os.path.basename(words[0])
-        if program in SHELLS and "-c" in words[1:-1]:
-            inner = words[words.index("-c", 1) + 1]
-            pushes.extend(git_pushes(inner, cwd))
-            continue
-        if program != "git":
-            continue
+    """(directory, push arguments) for the command. Only a plain
+    `git [-C <dir>] [-c <x>] push ...`, with no shell syntax, is read; any
+    other command that mentions git and push yields (cwd, UNPARSED), so
+    it is asked about rather than parsed the way a shell might."""
+    words = None
+    if not SHELL_SYNTAX.search(command):
+        try:
+            words = shlex.split(command)
+        except ValueError:
+            words = None
+    if words and os.path.basename(words[0]) == "git":
         where, i = cwd, 1
         while i < len(words) and words[i].startswith("-"):
             if words[i] in ("-C", "-c") and i + 1 < len(words):
@@ -116,26 +93,40 @@ def git_pushes(command, cwd):
             else:
                 i += 1
         if i < len(words) and words[i] == "push":
-            pushes.append((where, words[i + 1:]))
-    return pushes
+            return [(where, words[i + 1:])]
+        if not any(w == "push" for w in words[i + 1:]):
+            return []
+    if MENTIONS_PUSH.search(command):
+        return [(cwd, UNPARSED)]
+    return []
 
 
-def push_source(push_args, default):
-    """The local ref pushed to the default branch, or None if the push
-    does not target it."""
+def short_branch(ref):
+    for prefix in ("refs/heads/", "heads/"):
+        if ref.startswith(prefix):
+            return ref[len(prefix):]
+    return ref
+
+
+def push_source(push_args, default, current):
+    """The local ref pushed to the default branch; "" when that cannot be
+    told (a wildcard, a delete); None if the push does not target it.
+    `current` is the checked-out branch, or "" if unknown."""
     args = [t for t in push_args if not t.startswith("-")]
     refspecs = args[1:]
     if not refspecs:
         return "HEAD"
-    targets = (default, "refs/heads/" + default)
     for spec in refspecs:
         spec = spec.lstrip("+")
-        if spec in targets:
-            return spec
-        source, _, dest = spec.partition(":")
-        if dest in targets:
+        if "*" in spec:
+            return ""
+        source, colon, dest = spec.partition(":")
+        if not colon:
+            dest = current if spec in ("HEAD", "@") else spec
+            if not dest:
+                return ""
+        if short_branch(dest) == default:
             return source
-    return None
 
 
 def ask(reason):
@@ -175,7 +166,11 @@ def push_reasons(cwd, push_args):
         return []
     if push_args is UNPARSED:
         return ["could not read this push command"]
-    source = push_source(push_args, default)
+    try:
+        current = git(cwd, "symbolic-ref", "--short", "-q", "HEAD").strip()
+    except RuntimeError:
+        current = ""
+    source = push_source(push_args, default, current)
     if source is None:
         return []
     try:

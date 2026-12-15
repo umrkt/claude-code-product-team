@@ -136,6 +136,35 @@ class PushGuardTest(unittest.TestCase):
         for r in results:
             self.assertEqual(decision(r)["permissionDecision"], "ask")
 
+    def test_asks_for_any_push_that_is_not_a_plain_command(self):
+        self.push_initial()
+
+        results = [run_guard(self.repo, c) for c in (
+            "echo hi\ngit push origin main",
+            "if true; then git push origin feature/x; fi",
+            "sudo -u me git push origin main",
+            "bash -ec 'git push origin main'",
+            "git push origin main `true`",
+        )]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask")
+
+    def test_asks_for_head_wildcard_and_short_ref_targets(self):
+        self.push_initial()
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        results = [run_guard(self.repo, c) for c in (
+            "git push origin HEAD",
+            "git push origin @",
+            "git push origin heads/main",
+            "git push origin HEAD:heads/main",
+            "git push origin refs/heads/*:refs/heads/*",
+        )]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask")
+
     def test_asks_when_the_pushed_source_cannot_be_resolved(self):
         self.push_initial()
 
