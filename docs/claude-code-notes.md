@@ -200,6 +200,21 @@ the gap is real.
     QA a committed `MEMORY.md`, but it adds `Edit`/`Write` back and does
     nothing when auto memory is off. Retros and `Team rules` already do this
     job.
+19. **A git `pre-push` hook behind the push guard.** The `PreToolUse` push
+    guard (`hooks/push_guard.py`) reads command text, so it cannot see a push
+    run from inside interpreter code, an unusual wrapper or a plain
+    terminal; the automated security reviews kept finding such forms, and
+    the guard deliberately stops at catching a cooperative PO's mistakes.
+    A `pre-push` hook runs inside git itself and gets the exact refs being
+    pushed on stdin, so it could apply the same `## Ask before release`
+    list to every push, however it was started. Costs: `.git/hooks/` is not
+    shared through git, so `init` would install it (or set
+    `core.hooksPath` to a committed folder) and every teammate's clone needs
+    it, and `doctor` would check it. A hook cannot show a Claude Code
+    permission prompt, so it can only refuse: the user would approve by
+    pushing themselves, or by a one-time override such as
+    `git push --no-verify`, which the deny list would then need to forbid
+    to agents. Only if the guard misses a real push.
 
 ## Not recommended
 
