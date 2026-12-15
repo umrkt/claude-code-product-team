@@ -1,6 +1,6 @@
 {
   "name": "product-team",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A Claude Code product team: a PO main agent with developer, reviewer and QA subagents and a production-line skill.",
   "author": { "name": "Umur" },
   "license": "MIT"
