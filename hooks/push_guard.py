@@ -90,20 +90,39 @@ def git_pushes(command, cwd):
                 if any(a.startswith("-") for a in args):
                     return [(cwd, UNPARSED)]
                 return [(where, args)]
-            if "push" in alias(where, sub):
+            if sub in pushing_aliases(where):
                 return [(cwd, UNPARSED)]
             if "push" not in words:
                 return []
-    if MENTIONS_PUSH.search(command):
+    bare = re.sub(r"[\"'\\]", "", command)
+    if MENTIONS_PUSH.search(bare):
         return [(cwd, UNPARSED)]
+    if re.search(r"\bgit\b", bare):
+        names = pushing_aliases(cwd)
+        if any(w in names for w in re.split(r"[\s;&|()`$<>{}!]+", bare)):
+            return [(cwd, UNPARSED)]
     return []
 
 
-def alias(cwd, name):
+def pushing_aliases(cwd):
+    """Names of git aliases that push, directly or through other aliases;
+    a shell alias (`!...`) that mentions push counts."""
     try:
-        return git(cwd, "config", "--get", "alias." + name)
+        listing = git(cwd, "config", "--get-regexp", r"^alias\.")
     except RuntimeError:
-        return ""
+        return set()
+    aliases = {}
+    for line in listing.splitlines():
+        key, _, value = line.partition(" ")
+        aliases[key[len("alias."):]] = value
+    names = {n for n, v in aliases.items() if re.search(r"\bpush\b", v)}
+    for _ in range(len(aliases)):
+        more = {n for n, v in aliases.items()
+                if n not in names and set(re.findall(r"[\w.-]+", v)) & names}
+        if not more:
+            break
+        names |= more
+    return names
 
 
 def short_branch(ref):

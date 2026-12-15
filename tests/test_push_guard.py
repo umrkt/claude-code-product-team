@@ -169,6 +169,29 @@ class PushGuardTest(unittest.TestCase):
         for r in results:
             self.assertEqual(decision(r)["permissionDecision"], "ask", r.stdout)
 
+    def test_asks_for_quoted_push_and_aliases_in_any_form(self):
+        self.push_initial()
+        git(self.repo, "config", "alias.p", "push")
+        git(self.repo, "config", "alias.pp", "p")
+
+        results = [run_guard(self.repo, c) for c in (
+            'git pu""sh origin main',
+            "git 'pu'sh origin main",
+            "git --no-pager p origin main",
+            "true && git p origin main",
+            "git pp origin main",
+        )]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask", r.stdout)
+
+    def test_passes_a_quoted_commit_without_push(self):
+        self.push_initial()
+
+        result = run_guard(self.repo, 'git commit -m "Add the users table"')
+
+        self.assertIsNone(decision(result))
+
     def test_asks_for_unreadable_push_even_outside_a_team_repo(self):
         plain = os.path.join(self.tmp.name, "plain")
         os.makedirs(plain)
