@@ -226,6 +226,45 @@ class PushGuardTest(unittest.TestCase):
         for r in results:
             self.assertEqual(decision(r)["permissionDecision"], "ask", r.stdout)
 
+    def test_passes_ordinary_commands_that_mention_push(self):
+        self.push_initial()
+
+        results = [run_guard(self.repo, c) for c in (
+            "git fetch origin feature/12-push-notifications",
+            "git rebase feature/12-push-x",
+            "git merge-base main feature/3-push",
+            "git grep push",
+            "git ls-files src/push",
+            "grep -rn 'git push' docs",
+            'gh issue comment 12 --body "ran git push origin main"',
+            'git commit -m "Add push notifications\n\nSecond line"',
+            "git commit -m 'Add push\nnotifications'".replace("\\n", "\n"),
+        )]
+
+        for r in results:
+            self.assertIsNone(decision(r), r.stdout)
+
+    def test_asks_for_git_subcommands_that_run_a_push(self):
+        self.push_initial()
+
+        results = [run_guard(self.repo, c) for c in (
+            'git rebase -x "git push origin main" HEAD~1',
+            'git bisect run git push origin main',
+        )]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask", r.stdout)
+
+    def test_finds_a_default_branch_other_than_main_without_origin_head(self):
+        git(self.repo, "checkout", "-q", "-b", "develop")
+        commit(self.repo, "AGENTS.md", AGENTS.replace("Default branch: main", "Default branch: develop"))
+        git(self.repo, "push", "-q", "origin", "develop")
+        commit(self.repo, "db/migrations/001.sql", "create table t;")
+
+        result = run_guard(self.repo, "git push origin develop")
+
+        self.assertEqual(decision(result)["permissionDecision"], "ask")
+
     def test_passes_unreadable_push_outside_a_team_repo(self):
         plain = os.path.join(self.tmp.name, "plain")
         os.makedirs(plain)

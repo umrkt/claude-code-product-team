@@ -26,7 +26,18 @@ def git(cwd, *args):
 
 
 def pushed_agents(cwd):
-    for ref in ("origin/HEAD", "origin/main", "origin/master"):
+    """AGENTS.md as pushed: from origin/HEAD, else from origin/<the default
+    branch named in the working tree's AGENTS.md>, else main or master."""
+    refs = ["origin/HEAD"]
+    try:
+        top = git(cwd, "rev-parse", "--show-toplevel").strip()
+        with open(os.path.join(top, "AGENTS.md")) as f:
+            local_default = default_branch(f.read())
+        if local_default:
+            refs.append("origin/" + local_default)
+    except (RuntimeError, OSError):
+        pass
+    for ref in refs + ["origin/main", "origin/master"]:
         try:
             return git(cwd, "show", ref + ":AGENTS.md")
         except RuntimeError:
@@ -68,14 +79,17 @@ def patterns(body):
 
 
 UNPARSED = None  # push arguments of a push that is not a plain command
-EXPANSION = re.compile(r"[$`\\\n\r]")
+EXPANSION = re.compile(r"[$`\\]")
 OPERATOR = set(";&|()<>")
 MENTIONS_PUSH = re.compile(r"\bgit\b[\s\S]*\bpush\b")
+SHELLS = {"sh", "bash", "zsh", "dash", "env", "xargs", "sudo", "exec",
+          "command", "nohup", "time", "eval", "git"}
 
 
 def simple_words(command):
-    """The words of a single command with no shell operators or expansions
-    outside quotes (a quoted commit message is one word), or None."""
+    """The words of a single command with no shell operators, expansions
+    or line breaks outside quotes (a quoted commit message, even over
+    several lines, is one word), or None."""
     if EXPANSION.search(command):
         return None
     try:
@@ -87,14 +101,30 @@ def simple_words(command):
         return None
     if any(w and set(w) <= OPERATOR for w in words):
         return None
+    breaks = command.count("\n") + command.count("\r")
+    if sum(w.count("\n") + w.count("\r") for w in words) != breaks:
+        return None
     return words
+
+
+def runs_commands(sub, args):
+    """Whether this git subcommand runs other commands given as arguments."""
+    if sub in ("submodule", "filter-branch"):
+        return True
+    if sub == "bisect":
+        return "run" in args
+    if sub == "rebase":
+        return any(a.startswith(("-x", "--exec", "--ex")) for a in args)
+    return False
 
 
 def git_pushes(command, cwd):
     """(directory, push arguments) for the command. Only a single
     `git [-C <dir>] <subcommand> ...` is read; quoted arguments such as a
-    commit message are taken as data. A push with options, a git alias
-    that pushes, or any other command that mentions git and push yields
+    commit message are taken as data, and other plain commands (grep, gh)
+    are not pushes. A push with options, a git alias that pushes, a git
+    subcommand that runs commands, or any other command that mentions git
+    and push yields
     (cwd, UNPARSED), so it is asked about, not parsed as a shell or git
     might."""
     words = simple_words(command)
@@ -111,9 +141,11 @@ def git_pushes(command, cwd):
                 return [(where, args)]
             if sub in pushing_aliases(where):
                 return [(where, UNPARSED)]
-            if sub in DATA_SUBCOMMANDS:
+            if not runs_commands(sub, args):
                 return []
         cwd = where
+    elif words and os.path.basename(words[0]) not in SHELLS and "=" not in words[0]:
+        return []
     bare = re.sub(r"[\"'\\]", "", command)
     if MENTIONS_PUSH.search(bare):
         return [(cwd, UNPARSED)]
@@ -122,15 +154,6 @@ def git_pushes(command, cwd):
         if any(w in names for w in re.split(r"[\s;&|()`$<>{}!]+", bare)):
             return [(cwd, UNPARSED)]
     return []
-
-
-# Subcommands whose arguments are data (a message, a path, a ref), never a
-# command to run, so the word push in them is not a push.
-DATA_SUBCOMMANDS = {
-    "add", "branch", "checkout", "commit", "diff", "log", "merge",
-    "mv", "reset", "restore", "rev-parse", "rm", "show",
-    "stash", "status", "switch", "tag", "worktree",
-}
 
 
 def pushing_aliases(cwd):
