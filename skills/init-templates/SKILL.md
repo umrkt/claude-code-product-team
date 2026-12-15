@@ -44,6 +44,31 @@ file, written exactly as shown (without the fence lines).
 
 ## Team rules
 <!-- project rules the PO records from chat -->
+
+## Ask before release
+<!-- One glob per line. A push to the default branch that changes a matching file waits for the user's yes. -->
+- `*migrations/*`
+- `*migrate/*`
+- `*auth*`
+- `*permission*`
+- `.github/*`
+- `.gitlab-ci.yml`
+- `*Dockerfile*`
+- `*deploy*`
+- `*package.json`
+- `*package-lock.json`
+- `*yarn.lock`
+- `*pnpm-lock.yaml`
+- `*.lock`
+- `*go.mod`
+- `*go.sum`
+- `*requirements*.txt`
+- `*pyproject.toml`
+- `*Cargo.toml`
+- `*Gemfile`
+- `*pom.xml`
+- `*build.gradle*`
+- `.claude/*`
 ```
 
 ## `CLAUDE.md`

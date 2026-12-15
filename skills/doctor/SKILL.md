@@ -176,7 +176,19 @@ host's, as its adapter says) and read the answer as the adapter says.
   in) → `PENDING — branch protection — could not check (<why>); make sure
   <default branch> accepts a direct push from you`.
 
-### 7. Pending
+### 7. Release gate
+
+A high-risk task waits for the user's yes, and the plugin's push guard hook
+asks before a push to the default branch that changes a file on the list in
+`AGENTS.md`. Read `AGENTS.md` in the working tree:
+
+- No `## Ask before release` section, or no `- <pattern>` line in it →
+  `FAIL — release gate — AGENTS.md has no "## Ask before release" list with
+  at least one pattern; re-run /product-team:init`.
+- `python3 --version` fails → `FAIL — release gate — python3 not found;
+  the push guard hook runs with it, so install Python 3`.
+
+### 8. Pending
 
 Every `PENDING` line above stays pending; it does not make the setup fail.
 
@@ -195,7 +207,7 @@ Use these check names: `git repository`, `origin`, `clean tree`,
 `tracker login`, `tracker project`, `tracker statuses`, `Build command`,
 `Test command`, `Format check command`, `Run product`,
 `allowlist: tracker`, `allowlist: <name> command`, `product-team plugin`,
-`main agent`, `superpowers`, `branch protection`.
+`main agent`, `superpowers`, `branch protection`, `release gate`.
 
 The last line is exactly `READY` when no line is `FAIL` (`PENDING` lines
 are allowed), otherwise `NOT READY`. Nothing comes after it.

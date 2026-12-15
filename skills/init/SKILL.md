@@ -194,8 +194,10 @@ push is the user's step after the commit.
 Files:
 
 - `AGENTS.md`: the `AGENTS.md` template's block filled in (only the tracker lines of
-  the chosen adapter), plus `## Specialists` and `## Team rules` when the
-  file does not have them.
+  the chosen adapter), plus `## Specialists`, `## Team rules` and
+  `## Ask before release` (with its default list) when the file does not
+  have them. The project owns that list; the push guard hook asks the user
+  before a push to the default branch that changes a listed file.
 - `CLAUDE.md`: the template's block.
 - `.claude/settings.json`: see "Settings".
 - `docs/product/DECISIONS.md`: the template, only when the file does not
@@ -230,7 +232,8 @@ Only after the user agrees:
   about what changed or is still `pending`.
 
 Never change `docs/product/` content `init` did not create, and never
-touch `Specialists`, `Team rules` or anything else outside the block.
+touch `Specialists`, `Team rules`, `Ask before release` or anything else
+outside the block.
 
 `.gitignore` (created if missing) must hold these two lines, so Claude Code
 worktrees and local settings never make the tree look dirty:

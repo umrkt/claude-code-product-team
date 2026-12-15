@@ -48,6 +48,10 @@ renders the same data.
 
 ## Team rules
 <!-- project rules the PO records from chat -->
+
+## Ask before release
+- `*migrations/*`
+- `*auth*`
 MD
 mkdir -p .claude
 cat > .claude/settings.json <<'JSON'
