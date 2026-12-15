@@ -11,7 +11,6 @@ import fnmatch
 import json
 import re
 import os
-import shlex
 import subprocess
 import sys
 
@@ -68,37 +67,43 @@ def patterns(body):
 
 
 UNPARSED = None  # push arguments of a push that is not a plain command
-SHELL_SYNTAX = re.compile(r"[;&|()<>`$\\\n\r{}!]")
+PLAIN = re.compile(r"[A-Za-z0-9_./:@+=,\- ]*")
 MENTIONS_PUSH = re.compile(r"\bgit\b[\s\S]*\bpush\b")
 
 
 def git_pushes(command, cwd):
     """(directory, push arguments) for the command. Only a plain
-    `git [-C <dir>] [-c <x>] push ...`, with no shell syntax, is read; any
-    other command that mentions git and push yields (cwd, UNPARSED), so
-    it is asked about rather than parsed the way a shell might."""
-    words = None
-    if not SHELL_SYNTAX.search(command):
-        try:
-            words = shlex.split(command)
-        except ValueError:
-            words = None
+    `git [-C <dir>] push <remote> <refspec>...` is read: no shell syntax,
+    no quoting, no push options, no other global options. Any other
+    command that mentions git and push, or runs a git alias that pushes,
+    yields (cwd, UNPARSED), so it is asked about, not parsed as a shell
+    or git might."""
+    words = command.split() if PLAIN.fullmatch(command) else None
     if words and os.path.basename(words[0]) == "git":
         where, i = cwd, 1
-        while i < len(words) and words[i].startswith("-"):
-            if words[i] in ("-C", "-c") and i + 1 < len(words):
-                if words[i] == "-C":
-                    where = os.path.join(where, words[i + 1])
-                i += 2
-            else:
-                i += 1
-        if i < len(words) and words[i] == "push":
-            return [(where, words[i + 1:])]
-        if not any(w == "push" for w in words[i + 1:]):
-            return []
+        while i + 1 < len(words) and words[i] == "-C":
+            where = os.path.join(where, words[i + 1])
+            i += 2
+        if i < len(words) and not words[i].startswith("-"):
+            sub, args = words[i], words[i + 1:]
+            if sub == "push":
+                if any(a.startswith("-") for a in args):
+                    return [(cwd, UNPARSED)]
+                return [(where, args)]
+            if "push" in alias(where, sub):
+                return [(cwd, UNPARSED)]
+            if "push" not in words:
+                return []
     if MENTIONS_PUSH.search(command):
         return [(cwd, UNPARSED)]
     return []
+
+
+def alias(cwd, name):
+    try:
+        return git(cwd, "config", "--get", "alias." + name)
+    except RuntimeError:
+        return ""
 
 
 def short_branch(ref):
@@ -118,7 +123,7 @@ def push_source(push_args, default, current):
         return "HEAD"
     for spec in refspecs:
         spec = spec.lstrip("+")
-        if "*" in spec:
+        if "*" in spec or spec == ":":
             return ""
         source, colon, dest = spec.partition(":")
         if not colon:
@@ -144,7 +149,10 @@ def check(data):
     command = (data.get("tool_input") or {}).get("command", "")
     reasons = []
     for where, push_args in git_pushes(command, cwd):
-        reasons.extend(push_reasons(where, push_args))
+        if push_args is UNPARSED:
+            reasons.append("could not read this push command; check where it pushes")
+        else:
+            reasons.extend(push_reasons(where, push_args))
     if reasons:
         ask("; ".join(reasons))
 
@@ -164,8 +172,6 @@ def push_reasons(cwd, push_args):
     body = section(agents)
     if body is None:
         return []
-    if push_args is UNPARSED:
-        return ["could not read this push command"]
     try:
         current = git(cwd, "symbolic-ref", "--short", "-q", "HEAD").strip()
     except RuntimeError:

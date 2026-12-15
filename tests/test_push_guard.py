@@ -150,6 +150,33 @@ class PushGuardTest(unittest.TestCase):
         for r in results:
             self.assertEqual(decision(r)["permissionDecision"], "ask")
 
+    def test_asks_for_any_push_with_options_or_aliases(self):
+        self.push_initial()
+        git(self.repo, "config", "alias.p", "push")
+
+        results = [run_guard(self.repo, c) for c in (
+            "git push --delete origin main",
+            "git push -d origin feature/x",
+            "git push --all origin",
+            "git push --mirror origin",
+            "git push origin :",
+            "git -c alias.p=push p origin main",
+            "git p origin main",
+            "git push origin ~/x:main",
+            "git push origin main # comment",
+        )]
+
+        for r in results:
+            self.assertEqual(decision(r)["permissionDecision"], "ask", r.stdout)
+
+    def test_asks_for_unreadable_push_even_outside_a_team_repo(self):
+        plain = os.path.join(self.tmp.name, "plain")
+        os.makedirs(plain)
+
+        result = run_guard(plain, "cd " + self.repo + " && git push origin main")
+
+        self.assertEqual(decision(result)["permissionDecision"], "ask")
+
     def test_asks_for_head_wildcard_and_short_ref_targets(self):
         self.push_initial()
         commit(self.repo, "db/migrations/001.sql", "create table t;")
