@@ -127,8 +127,8 @@ def git_pushes(command, cwd):
 # Subcommands whose arguments are data (a message, a path, a ref), never a
 # command to run, so the word push in them is not a push.
 DATA_SUBCOMMANDS = {
-    "add", "branch", "checkout", "commit", "diff", "fetch", "log", "merge",
-    "mv", "pull", "rebase", "reset", "restore", "rev-parse", "rm", "show",
+    "add", "branch", "checkout", "commit", "diff", "log", "merge",
+    "mv", "reset", "restore", "rev-parse", "rm", "show",
     "stash", "status", "switch", "tag", "worktree",
 }
 

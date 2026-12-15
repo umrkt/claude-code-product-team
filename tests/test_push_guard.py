@@ -219,6 +219,7 @@ class PushGuardTest(unittest.TestCase):
 
         results = [
             run_guard(self.repo, 'git submodule foreach "git push origin main"'),
+            run_guard(self.repo, 'git rebase --exec "git push origin main" HEAD~1'),
             run_guard(plain, "git -C " + self.repo + " push --force origin main"),
         ]
 
