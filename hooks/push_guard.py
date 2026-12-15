@@ -99,7 +99,7 @@ def simple_words(command):
         words = list(lexer)
     except ValueError:
         return None
-    if any(w and set(w) <= OPERATOR for w in words):
+    if any(w and (set(w) <= OPERATOR or w.startswith("#")) for w in words):
         return None
     breaks = command.count("\n") + command.count("\r")
     if sum(w.count("\n") + w.count("\r") for w in words) != breaks:
@@ -284,7 +284,12 @@ def main():
         data = json.load(sys.stdin)
     except ValueError:
         return
-    check(data)
+    try:
+        check(data)
+    except Exception:
+        command = str((data.get("tool_input") or {}).get("command", ""))
+        if MENTIONS_PUSH.search(command):
+            ask("the push guard failed on this push; check where it pushes")
 
 
 if __name__ == "__main__":

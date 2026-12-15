@@ -265,6 +265,23 @@ class PushGuardTest(unittest.TestCase):
 
         self.assertEqual(decision(result)["permissionDecision"], "ask")
 
+    def test_asks_for_a_push_hidden_after_a_shell_comment(self):
+        self.push_initial()
+
+        result = run_guard(self.repo, 'git status # "\ngit push origin main"')
+
+        self.assertEqual(decision(result)["permissionDecision"], "ask")
+
+    def test_asks_when_the_guard_fails_on_a_push(self):
+        self.push_initial()
+        with open(os.path.join(self.repo, "AGENTS.md"), "wb") as f:
+            f.write(b"\xff\xfe not utf-8")
+
+        result = run_guard(self.repo, "git push origin main && echo")
+
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(decision(result)["permissionDecision"], "ask")
+
     def test_passes_unreadable_push_outside_a_team_repo(self):
         plain = os.path.join(self.tmp.name, "plain")
         os.makedirs(plain)
