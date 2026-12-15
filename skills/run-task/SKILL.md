@@ -8,9 +8,15 @@ user-invocable: false
 
 Each worker ends with a hand-back block (`RESULT`, `BRANCH`, `WORKTREE`,
 `COMMIT`, `SUMMARY`, `FINDINGS`; the Developer also `DECISIONS`, Reviewer
-and QA also `CRITERIA_CONCERNS`). Always use `BRANCH` and `WORKTREE` from the
-Developer's latest hand-back; the worktree path changes on every Developer
-dispatch.
+and QA also `CRITERIA_CONCERNS`, the Reviewer's code review also `RISK`).
+Always use `BRANCH` and `WORKTREE` from the Developer's latest hand-back;
+the worktree path changes on every Developer dispatch.
+
+After every Review and QA result, tracker: comment
+`[<name> · round n] <RESULT> @<COMMIT, first 7 characters> — <findings>`;
+the Reviewer's code-review comment ends with its line
+`RISK: <low|high> — <reason>`. `product-team:release` reads the commit and
+the risk from these comments, so they must survive the session.
 
 **Read the task first.** Workers never read the tracker; they see only the
 brief. Before every dispatch, tracker: read the task (description and all
@@ -80,7 +86,7 @@ specialists run after `qa` returns `PASS`, one at a time, because they
 build in the same worktree. Run every applicable QA specialist even when an
 earlier one fails, then send all findings back in one fix brief. Specialists take no part in plan, task or
 decision reviews. Treat each result like the core worker's: tracker:
-comment `[<name> · round n] <RESULT> — <findings>`, handle its
+comment `[<name> · round n] <RESULT> @<COMMIT> — <findings>`, handle its
 `CRITERIA_CONCERNS` as in "Criteria concerns", and put its findings into
 the same fix brief as the core worker's. One send-back is one fix round,
 however many workers failed. The task leaves the stage only when the core

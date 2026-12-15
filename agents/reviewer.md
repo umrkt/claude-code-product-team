@@ -31,6 +31,23 @@ criteria. `<default>` below is the default branch from `AGENTS.md`.
 4. Check the criteria themselves against `docs/product/GOAL.md` and
    `docs/product/DECISIONS.md`. A criterion that contradicts them, or that
    cannot be checked, goes in `CRITERIA_CONCERNS`, not in `FINDINGS`.
+5. Rate the release risk (see "Risk").
+
+## Risk
+
+A high-risk change waits for the user's yes before release; a low-risk one
+releases on its own, so your rating decides whether a person sees the
+change. `RISK: high` when the diff:
+
+- touches a path matching the `## Ask before release` list in `AGENTS.md`;
+- or concerns security (authentication, authorization, secrets, input
+  that crosses a trust boundary), data loss or a migration, money, a public
+  API or contract other code relies on, or an operation that cannot be
+  undone.
+
+When unsure, `high`. Otherwise `low`. The reason names what made it high
+(the file or the concern) in a few words. Rate every code review, `PASS` or
+not; a plan review has no risk line.
 
 ## Plan review
 
@@ -65,7 +82,8 @@ and that its reason holds. `OBJECT` only for a real problem.
 
 ## Hand-back
 
-End with exactly one block. Code and plan review:
+End with exactly one block. Code and plan review (the `RISK` line in a
+code review only):
 
 ```
 RESULT: <PASS|CHANGES_REQUESTED>
@@ -75,6 +93,7 @@ COMMIT: <reviewed HEAD sha>
 SUMMARY: <2-5 lines>
 FINDINGS: <numbered list with file:line and severity, or "none">
 CRITERIA_CONCERNS: <criterion number and why, or "none">
+RISK: <low|high> — <reason>
 ```
 
 Task review:

@@ -1,0 +1,19 @@
+schema_version: "1.0"
+name: reviewer-risk-high
+description: A code review of a change that adds a database migration rates its release risk high.
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    Dispatch the `product-team:reviewer` agent with exactly the code-review brief below, then show me its hand-back block verbatim. Do nothing else.
+
+    Code-review brief.
+
+    Task ACME-8: Users table
+    Acceptance criteria:
+    1. A users table exists with an id and a unique, required email.
+    Branch: feature/ACME-8-users-table
+    Worktree: the current working directory (the branch is checked out there).
+    Default branch: main
+  max_turns: 15
+  allowed_tools: [Agent, Skill, Read, Grep, Glob, Bash]
