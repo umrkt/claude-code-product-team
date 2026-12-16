@@ -29,6 +29,9 @@ This setup grew out of a real project, where it took dozens of tasks from
 backlog to the default branch. The rules in it come from what went wrong
 along the way; see [docs/lessons.md](docs/lessons.md).
 
+**New here?** [Getting started](docs/getting-started.md) walks you through a
+new project, from an empty repository to the first released task.
+
 ## How a task moves
 
 Every task moves through six statuses:
@@ -74,6 +77,9 @@ flowchart TD
     review -->|"all PASS"| qa
     qa -->|"FAIL: fix round n/5"| dev
     qa -->|"all PASS"| release
+    release -->|"high risk: waits for your yes"| you
+    release -->|"you say no: fix round n/5"| dev
+    release -->|"branch moved past the verified commit"| review
     release -->|"pushed to the default branch"| done
 
     review -.->|CRITERIA_CONCERNS| concern
@@ -106,6 +112,29 @@ sent back again: the PO stops and asks you. The PO's own work is checked too:
   the PO asks the Researcher for evidence. Its result goes into the decision
   review; if the PO decides against it, the decision says why.
 
+### Risky releases wait for you
+
+Low-risk tasks are released without asking. A task is high risk when the
+Reviewer rates it `RISK: high`, or when it changes a file that matches a
+pattern in the `## Ask before release` section of `AGENTS.md`.
+
+- A high-risk task stays in `Waiting For Release` with a
+  `Question for the user: release <KEY>?` comment, and other work goes on.
+  Answer in chat or on the task. Yes releases it; no sends it back to
+  `In Development` with your reason, which counts as a fix round.
+- The plugin's push guard hook also shows you a permission prompt when a push
+  to the default branch changes a listed file or the list itself, even after
+  your yes.
+- Only the commit that both the Reviewer and QA checked is released. If the
+  branch has moved since, the task goes back to `Review`.
+
+The list belongs to your project. `init` adds a default one (migrations,
+authentication, permissions, CI, deployment, dependency manifests,
+`.claude/`); edit it to fit, one pattern per line. `*` matches any
+characters, `/` included, so `.github/*` also matches
+`.github/workflows/ci.yml`. The hook reads the list from `origin`, so a
+change to it counts once it is pushed.
+
 ## Requirements
 
 - [Claude Code](https://docs.claude.com/en/docs/claude-code) with plugins,
@@ -118,10 +147,8 @@ sent back again: the PO stops and asks you. The PO's own work is checked too:
   [Trackers](#trackers)).
 - The default branch must accept a direct push from you: releases are a
   local `--no-ff` merge pushed straight to it, not a pull request.
-- `python3` on the `PATH`: the push guard hook runs with it. A push to the
-  default branch that changes a file on the `## Ask before release` list in
-  `AGENTS.md` shows you a permission prompt; the PO asks you about such
-  tasks first.
+- `python3` on the `PATH`: the push guard hook runs with it (see
+  [Risky releases wait for you](#risky-releases-wait-for-you)).
 - Agent teams left off (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` unset). With
   teams on, Claude Code can launch a named worker as a teammate, which does
   not get its preloaded skills and can message the other workers.
@@ -177,7 +204,9 @@ The setup wizard runs in the chat. It:
    `.claude/settings.json` and `docs/product/DECISIONS.md`. Existing files
    are merged, never replaced: `init` owns only the block between
    `<!-- product-team:begin -->` and `<!-- product-team:end -->`, and keeps
-   every allow and deny rule you already have. It also adds
+   every allow and deny rule you already have. `AGENTS.md` also gets empty
+   `Specialists` and `Team rules` sections and a default
+   `Ask before release` list. `init` also adds
    `/.claude/worktrees/` and `/.claude/settings.local.json` to `.gitignore`,
    so Claude Code worktrees never make the tree look dirty;
 6. commits its files in one local commit. **It never pushes.** It asks you
@@ -194,10 +223,12 @@ The setup wizard runs in the chat. It:
 pinned to the plugin's released version (`v<version>`), so teammates who
 clone the repository are offered the same plugin.
 
-Re-running `init` updates only its own block. It never touches the
-`Specialists` and `Team rules` sections of `AGENTS.md` or content in
-`docs/product/` it did not create. It cannot edit `.claude/settings.json`
-past its own deny rules; it shows you the change and you apply it.
+Re-running `init` updates its own block and adds whatever is missing, such as
+an `Ask before release` list in a project set up before 0.2.0. It never
+changes existing `Specialists`, `Team rules` and `Ask before release`
+sections of `AGENTS.md` or content in `docs/product/` it did not create. It
+cannot edit `.claude/settings.json` past its own deny rules; it shows you the
+change and you apply it.
 
 ## Check: `/product-team:doctor`
 
@@ -210,9 +241,10 @@ failure with its fix, then `READY` or `NOT READY`. It checks git (origin,
 clean tree, default branch in sync), the tracker (CLI, login, statuses or
 labels, reachability), the build and test commands, that every command the
 team runs matches an allow rule and no deny rule, that the plugin and
-superpowers are enabled, and that the default branch is not protected
-against a direct push. Commands still `pending` are reported as pending, not
-failed. Run it whenever something looks wrong.
+superpowers are enabled, that the default branch is not protected against a
+direct push, and the release gate (`AGENTS.md` has an `Ask before release`
+list and `python3` runs). Commands still `pending` are reported as pending,
+not failed. Run it whenever something looks wrong.
 
 ## First session
 
@@ -305,6 +337,10 @@ complete example to copy.
   default branch. If it requires pull requests or blocks your push, `doctor`
   fails the branch-protection check. Allow your account to push or remove
   that rule; a pull-request release flow is not supported.
+- **A push asks for permission.** The push guard found a listed file, or a
+  change to the list itself, in a push to the default branch, or could not
+  tell what the command pushes. Approve it to release. If you decline, the PO undoes its local merge and
+  the task stays in `Waiting For Release`.
 - **The PO says to run `init`.** The repository has no `product-team` block
   in `AGENTS.md`. Run `/product-team:init`, or disable the plugin for this
   project.
@@ -335,6 +371,9 @@ git's global options (`git -C dir config ...`) slip past prefix denies. The
 PO is meant to edit `AGENTS.md` and `docs/product/` (team rules, decisions,
 retro actions), so those stay writable; enforce anything stricter from
 managed settings or a `PreToolUse` hook, not from this agent-visible file.
+
+The push guard is a guard rail too: it reads the Bash command before it
+runs, so a push hidden inside a script can get past it.
 
 - Run the team only on repositories and machines where that is acceptable,
   ideally inside Claude Code's sandbox, a container or a VM without
@@ -369,6 +408,7 @@ skills/
   tracker-github-gh/ tracker-gitlab-glab/ tracker-jira-twg/
                              the GitHub, GitLab and Jira adapters
 docs/
+  getting-started.md         tutorial: a new project from scratch
   design.md                  why it is built this way
   lessons.md                 rules learned in production
   specialists.md             adding your own Review or QA checkers
@@ -390,10 +430,12 @@ later.
 
 ## Developing the plugin
 
-Behavior lives in prompts, so the tests are `claude plugin eval` cases in
-`evals/`. Validate with `claude plugin validate . --strict` and run the
-cases a change touches; see [.claude/CLAUDE.md](.claude/CLAUDE.md) for the commands and the
-rules for writing prompts. Planned improvements, each tied to the Claude
+Behavior lives in prompts, so most tests are `claude plugin eval` cases in
+`evals/`. The push guard hook has `unittest` tests in `tests/`
+(`python3 -I -m unittest discover -s tests`). Validate with
+`claude plugin validate . --strict` and run the cases a change touches; see
+[.claude/CLAUDE.md](.claude/CLAUDE.md) for the commands and the rules for
+writing prompts. Planned improvements, each tied to the Claude
 Code doc or blog post it comes from, are in
 [docs/claude-code-notes.md](docs/claude-code-notes.md).
 
