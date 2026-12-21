@@ -281,7 +281,7 @@ collected in the next report.
 | GitLab Issues (gitlab.com or a self-hosted GitLab) | `gitlab-glab` | `glab` | `status:*` labels; closed = `Done` |
 | Jira | `jira-twg` | Atlassian's `twg` | six real statuses, any-to-any transitions, created by you |
 
-You log the CLI in yourself (`! gh auth login`); no agent ever logs in.
+You log the CLI in yourself (`gh auth login`, in a separate terminal window); no agent ever logs in.
 
 **Another tracker.** Choose it in `init`. The PO reads that CLI's `--help`,
 fills in the adapter contract
@@ -331,8 +331,8 @@ complete example to copy.
   `.claude/settings.json` yourself (agents cannot edit it), or re-run
   `/product-team:init` after the stack changed.
 - **Tracker login.** `doctor` or `init` fails the auth check: run the login
-  command it prints yourself (`! gh auth login`, `! glab auth login`, or
-  `! <twg path> login`), then run `doctor` again.
+  command it prints yourself in a separate terminal window (`gh auth login`,
+  `glab auth login`, or `<twg path> login --force`), then run `doctor` again.
 - **Protected default branch.** Releases push the merge straight to the
   default branch. If it requires pull requests or blocks your push, `doctor`
   fails the branch-protection check. Allow your account to push or remove

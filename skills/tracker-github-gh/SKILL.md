@@ -115,7 +115,8 @@ Bash(gh api repos/*)
 ## Errors
 
 - `gh auth status` fails, or a command says the login is missing or
-  expired: stop and tell the user to run `! gh auth login` themselves. Never
+  expired: stop and tell the user to run `gh auth login` in a separate
+  terminal window (not with `!`: it needs an interactive terminal). Never
   run a login yourself.
 - `could not add label: 'status:…' not found`: the labels are missing; tell
   the user and offer `setup`.

@@ -97,3 +97,10 @@ sends the task back to Review when the branch has moved past it.
 branch had no upstream and a plain `git pull --ff-only` in `release` failed.
 Skills now pull with `origin <default>`, which works with or without an
 upstream, and `init` asks for `git push -u` so the user's own pulls work too.
+
+## Log in from a separate terminal
+
+The skills told the user to run tracker logins with the `!` prefix. `twg login`
+refuses that with "requires an interactive terminal", because `!` gives the
+command no terminal to prompt in. `gh` and `glab` logins prompt too, so every
+login instruction now names a separate terminal window.

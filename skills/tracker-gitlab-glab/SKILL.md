@@ -124,9 +124,10 @@ Bash(glab api projects/*)
 ## Errors
 
 - `glab auth status` fails, or a command says the login is missing or
-  expired: stop and tell the user to run `! glab auth login` themselves
-  (`! glab auth login --hostname <Host>` for self-managed). Never run a
-  login yourself.
+  expired: stop and tell the user to run `glab auth login`
+  (`glab auth login --hostname <Host>` for self-managed) in a separate
+  terminal window (not with `!`: it needs an interactive terminal). Never
+  run a login yourself.
 - A label is missing: tell the user and offer `setup`.
 - Any other error: read that command's `--help` once and retry with the
   corrected shape; if it still fails, stop and report the exact error.

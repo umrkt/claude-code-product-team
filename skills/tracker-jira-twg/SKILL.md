@@ -89,7 +89,8 @@ with `<CLI>` written as the absolute path, e.g.
 ## Errors
 
 - On an auth error (expired or missing login), stop and tell the user to
-  log in themselves (`! <CLI> login`). Never run login or setup yourself.
+  run `<CLI> login --force` in a separate terminal window (not with `!`: it
+  needs an interactive terminal). Never run login or setup yourself.
 - A transition to a status that does not exist: setup is incomplete; tell
   the user which status is missing.
 - Any other error: read the CLI's help for that command once

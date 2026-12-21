@@ -18,8 +18,9 @@ one).
   the user pushes. Reading files and read-only commands
   are fine.
 - Never log in for the user. When a CLI is not logged in, give the user the
-  exact command to run themselves, prefixed with `!` (`! gh auth login`),
-  and wait.
+  exact command to run themselves in a separate terminal window
+  (`gh auth login`), and wait. Logins need an interactive terminal, which
+  the `!` prefix does not give.
 - Never run `sudo`, global installs or anything that changes the machine
   outside this repository. Say what the user should install instead.
 - Never assume the default branch is `main`: detect it.
@@ -140,8 +141,8 @@ Load the chosen adapter's skill (`product-team:tracker-<adapter>`). Find its CLI
 - Not found → blocker (wait): the CLI is missing; name its official install
   page; never install it yourself.
 - Found → `CLI:` is that absolute path. Run the adapter's `auth-check`
-  command exactly. If it fails → blocker (wait): "run `! gh auth login`
-  yourself, then tell me" (the login command from the adapter's "Errors").
+  command exactly. If it fails → blocker (wait): "run `gh auth login`
+  in a separate terminal window, then tell me" (the login command from the adapter's "Errors").
   Run `auth-check` again before step 5.
 
 **Jira on a GitHub or GitLab `origin`:** the Jira adapter's
