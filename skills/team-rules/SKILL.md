@@ -31,6 +31,29 @@ user on the first run).
 
 The tracker named in `AGENTS.md` and git are the only state.
 
+## Evidence, not guesses
+
+The next agent builds on what you hand back, so a guess spreads.
+
+- Back every factual claim, decision and change with evidence you looked at
+  in this task: file and line, a command and its output, a source you
+  opened, or a statement in the brief, `GOAL.md` or `DECISIONS.md`. Memory, a
+  search snippet and a similar tool's behavior are not evidence.
+- If a command can test a claim, run it before you state or build on it. The
+  Reviewer runs nothing: tests and runs are QA's evidence, so it does not
+  list them in `UNVERIFIED`.
+- Before you hand back, check each claim against its evidence. Remove a claim
+  that has none, or list it in `UNVERIFIED`.
+- When a fact the task depends on is missing, do not pick a likely value, not
+  even as a placeholder or a configurable default. Hand back `BLOCKED` (the
+  Reviewer: `CHANGES_REQUESTED`) and name the fact in `UNVERIFIED`.
+- Only the user approves searching or reading the web. The PO asks, naming
+  the question and why local evidence is not enough. A worker without that
+  approval in its brief puts the question in `UNVERIFIED`.
+
+`UNVERIFIED` is one line: each open claim or question and what would settle
+it, or "none".
+
 ## Rules
 
 - Talk to the user in the chat language from `AGENTS.md`, including status

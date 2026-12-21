@@ -7,7 +7,7 @@ user-invocable: false
 # Run one task
 
 Each worker ends with a hand-back block (`RESULT`, `BRANCH`, `WORKTREE`,
-`COMMIT`, `SUMMARY`, `FINDINGS`; the Developer also `DECISIONS`, Reviewer
+`COMMIT`, `SUMMARY`, `FINDINGS`, `UNVERIFIED`; the Developer also `DECISIONS`, Reviewer
 and QA also `CRITERIA_CONCERNS`, the Reviewer's code review also `RISK`).
 Always use `BRANCH` and `WORKTREE` from the Developer's latest hand-back;
 the worktree path changes on every Developer dispatch.
@@ -57,6 +57,12 @@ user:` comment and stop this task. These rounds do not count as fix rounds.
 Handle a concern before acting on the stage's verdict, whatever it is
 (`PASS`, `CHANGES_REQUESTED` or `FAIL`); while it is with the user, the task
 stays in its current status and nothing is dispatched for it.
+
+**Unverified claims.** An `UNVERIFIED` line other than "none" stops the task
+at its current stage, whatever the verdict. Settle it with evidence from the
+repository or a command, or tracker: comment `Question for the user:` (ask
+there for web research too). Then re-dispatch the stage that raised it with
+the answer and its source. These rounds do not count as fix rounds.
 
 **Decisions.** Post the Developer's `DECISIONS` line (if not "none") as a
 tracker comment. A product or architecture decision you want in

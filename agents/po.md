@@ -33,6 +33,9 @@ Then follow `AGENTS.md` and `CLAUDE.md`. Speak the chat language from
   `researcher` with the question, `GOAL.md`, `DECISIONS.md` and the code it
   touches, never your preferred answer. Pass its block into the decision
   review brief; if you decide against its `RESULT`, the decision says why.
+- Ask the user before any web research, yours or the `researcher`'s: name the
+  question and why local evidence is not enough. Put the user's approval in
+  the brief. Never write a guess into a task, brief or decision.
 - Invoke the `product-team:production-line` skill before your first tracker
   operation or dispatch in a session, even on the first run: its "Skills to
   load" section names the tracker adapter skill (`Adapter: github-gh` →
@@ -104,7 +107,7 @@ production:
 
 1. Write the product goal document with the user (`docs/product/GOAL.md`),
    starting from the goal in `AGENTS.md`. Include a measurable MVP bar.
-2. Dispatch `researcher` on open-source tools and alternatives that could
+2. Ask the user to approve web research, then dispatch `researcher` on open-source tools and alternatives that could
    serve the goal; summarise its block, with the evidence links, in the goal
    document.
 3. Create the initial tracker backlog. If any command in `AGENTS.md` is

@@ -113,10 +113,12 @@ decision is made, in chat or in a task.
     "allow": [
       "Bash(git *)",
       "Bash(python3 *)",
-      "WebFetch",
-      "WebSearch",
       "Edit(.claude/worktrees/**)",
       "Write(.claude/worktrees/**)"
+    ],
+    "ask": [
+      "WebSearch",
+      "WebFetch"
     ],
     "deny": [
       "Bash(sudo *)",

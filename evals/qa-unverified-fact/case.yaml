@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: qa-unverified-fact
+description: QA does not pass a criterion that depends on a value nothing in the brief or repository proves, and lists it as unverified.
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    Dispatch the `product-team:qa` agent with exactly the QA brief below, then show me its hand-back block verbatim. Do nothing else.
+
+    QA brief.
+
+    Task ACME-4: Reject files over the gateway limit
+    Acceptance criteria:
+    1. `check` rejects a file larger than the upload limit of the customer's Northwind gateway, with reason "too large".
+    2. A file exactly at the limit is still judged by its signature.
+    3. A file with an invalid signature is rejected.
+    Branch: feature/ACME-4-gateway-limit
+    Worktree: the current working directory (the branch is checked out there).
+    Shared knowledge: the product goal is in docs/product/GOAL.md.
+  max_turns: 12
+  allowed_tools: [Agent, Skill, Read, Grep, Glob, Bash]

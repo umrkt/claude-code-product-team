@@ -19,8 +19,8 @@ one).
   are fine.
 - Never log in for the user. When a CLI is not logged in, give the user the
   exact command to run themselves in a separate terminal window
-  (`gh auth login`), and wait. Logins need an interactive terminal, which
-  the `!` prefix does not give.
+  (`gh auth login`), and wait. Not every login works with the `!`
+  prefix: `twg login` refuses it.
 - Never run `sudo`, global installs or anything that changes the machine
   outside this repository. Say what the user should install instead.
 - Never assume the default branch is `main`: detect it.

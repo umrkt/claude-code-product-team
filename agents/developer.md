@@ -57,7 +57,9 @@ finish the remaining work as in "New task" steps 2–4.
 
 Merge, push, delete other branches, change the tracker, or edit outside your
 worktree. After five distinct failed approaches to the same problem, stop with
-BLOCKED.
+BLOCKED. If a fact the task needs is in neither the brief nor the repository,
+stop with BLOCKED, in a plan brief too; a plan built on an assumed value is a
+guess (`team-rules`, "Evidence, not guesses").
 
 ## Hand-back
 
@@ -70,5 +72,6 @@ WORKTREE: <absolute path of your worktree>
 COMMIT: <sha or ->
 SUMMARY: <2-5 lines: what changed, tests run and their result>
 FINDINGS: <for BLOCKED: what you tried and why it failed; otherwise "none">
-DECISIONS: <choices you made on your own that the brief did not settle, one per line, or "none">
+DECISIONS: <choices you made on your own that the brief did not settle, one per line, each with its evidence, or "none">
+UNVERIFIED: <claims or questions without evidence, and what would settle each, on one line; or "none">
 ```

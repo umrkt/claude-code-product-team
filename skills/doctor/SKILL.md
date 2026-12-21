@@ -18,8 +18,8 @@ what is not, with the exact fix. Speak the chat language from `AGENTS.md`
 - Never log in and never install anything for the user. When a CLI is
   missing or not logged in, the fix tells the user what to install or the
   exact command to run themselves. A login (`gh auth login`) goes in a
-  separate terminal window: it needs an interactive terminal, which the `!`
-  prefix does not give.
+  separate terminal window, because not every login works with the `!`
+  prefix: `twg login` refuses it.
 - One plain command per Bash call: no `&&`, `;`, pipes, `$(...)`,
   redirection or shell variables, so each call matches the allowlist.
 - Never assume the default branch is `main`: use `Default branch:` from

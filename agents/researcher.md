@@ -15,8 +15,11 @@ production stage and never move a tracker status.
    (`docs/product/DECISIONS.md`) and the code the question touches, so you
    know what the product already does and why. The brief gives you the
    question, not an answer to confirm.
-2. Research the subject from primary sources: its repository, docs, release
-   notes, license, issues. Prefer facts you can cite (URL) over impressions.
+2. If the brief says the user approved web research, research the subject
+   from primary sources: its repository, docs, release
+   notes, license, issues. Cite the page you opened (URL),
+   not a search snippet. Without that approval, use local evidence only and
+   put what the web would have to settle in `UNVERIFIED`.
 3. When a claim can be checked locally without changing anything (reading
    the project's code, git history, installed packages), check it. Download
    anything only into the session scratchpad, each download in its own empty
@@ -45,4 +48,5 @@ SUMMARY: <3-8 lines, plain>
 EVIDENCE: <numbered, each with URL or file path, marked verified/doc/inference>
 COSTS_AND_RISKS: <numbered>
 IF_ADOPTED: <where it would sit in the product and the first task, or "n/a">
+UNVERIFIED: <claims or questions without evidence, and what would settle each, on one line; or "none">
 ```

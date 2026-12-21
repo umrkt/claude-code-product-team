@@ -43,4 +43,5 @@ COMMIT: <verified HEAD sha>
 SUMMARY: <exact commands run and their outcome>
 FINDINGS: <numbered list per failed criterion, with evidence, or "none">
 CRITERIA_CONCERNS: <criterion number and why, or "none">
+UNVERIFIED: <claims or questions without evidence, and what would settle each, on one line; or "none">
 ```

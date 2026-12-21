@@ -27,7 +27,9 @@ criteria. `<default>` below is the default branch from `AGENTS.md`.
 2. Check it against the acceptance criteria and `AGENTS.md`: correctness,
    missing tests for the behavior, shortcuts that only fit the samples,
    fabricated expected results.
-3. Report only real problems, each with file:line and why it matters.
+3. Report only real problems, each with file:line and why it matters. A
+   value, limit or external behavior the change relies on without a source
+   in the brief, the repository or its tests is a finding.
 4. Check the criteria themselves against `docs/product/GOAL.md` and
    `docs/product/DECISIONS.md`. A criterion that contradicts them, or that
    cannot be checked, goes in `CRITERIA_CONCERNS`, not in `FINDINGS`.
@@ -95,6 +97,7 @@ SUMMARY: <2-5 lines>
 FINDINGS: <numbered list with file:line and severity, or "none">
 CRITERIA_CONCERNS: <criterion number and why, or "none">
 RISK: <low|high> — <reason>
+UNVERIFIED: <claims or questions without evidence, and what would settle each, on one line; or "none">
 ```
 
 Task review:
@@ -103,6 +106,7 @@ Task review:
 RESULT: <PASS|CHANGES_REQUESTED>
 FINDINGS:
 <KEY>: <numbered list: which check fails and what to change, or "none">
+UNVERIFIED: <claims or questions without evidence, and what would settle each, on one line; or "none">
 ```
 
 Decision review:
@@ -110,4 +114,5 @@ Decision review:
 ```
 RESULT: <ACCEPT|OBJECT>
 FINDINGS: <numbered list: what is wrong and why, or "none">
+UNVERIFIED: <claims or questions without evidence, and what would settle each, on one line; or "none">
 ```

@@ -101,6 +101,27 @@ upstream, and `init` asks for `git push -u` so the user's own pulls work too.
 ## Log in from a separate terminal
 
 The skills told the user to run tracker logins with the `!` prefix. `twg login`
-refuses that with "requires an interactive terminal", because `!` gives the
-command no terminal to prompt in. `gh` and `glab` logins prompt too, so every
-login instruction now names a separate terminal window.
+refuses that with "requires an interactive terminal". `gh auth login` does run
+without one (tested 2026-12-21: it prints a code and a URL and waits); `glab`
+was not tested. A separate terminal window is the one instruction for all.
+
+## Evidence, not guesses
+
+Version 0.2.2 said here that `gh` and `glab` logins fail with `!` as well. That
+was inferred from `twg`, and a test showed it is wrong for `gh`. The user's
+rule since then: no work on guesses, in any agent. Published guidance agrees:
+
+- Allow "I don't know", and retract a claim that has no supporting quote
+  ([Anthropic](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)).
+- Models guess because scoring rewards it over admitting uncertainty
+  ([Kalai et al.](https://arxiv.org/abs/2509.04664)), so `UNVERIFIED` is a
+  normal answer here and never counts as a fix round.
+- Verification questions answered independently of the draft reduce
+  hallucinations ([CoVe](https://arxiv.org/abs/2309.11495)), which is also why
+  briefs stay blind.
+- In 1642 multi-agent traces, "proceeding with wrong assumptions instead of
+  seeking clarification" had a prevalence of 6.8% and incorrect verification
+  9.1% ([MAST](https://arxiv.org/html/2503.13657v3)).
+
+None of this removes guessing entirely, so web access also has an `ask` rule.
+Pinned by eval `qa-unverified-fact`.
