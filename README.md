@@ -375,6 +375,15 @@ managed settings or a `PreToolUse` hook, not from this agent-visible file.
 The push guard is a guard rail too: it reads the Bash command before it
 runs, so a push hidden inside a script can get past it.
 
+`init` sets no permission mode, because Claude Code ignores
+`"defaultMode": "auto"` in a project's settings. Sessions you start in a
+terminal open in auto mode by default (Claude Code 2.1.283 or later) unless
+your own settings say otherwise; the mode is shown below the prompt, and
+`Shift+Tab` changes it. To set it yourself, put `permissions.defaultMode` in
+`~/.claude/settings.json`. `claude -p` runs start in `default` mode; pass
+`--permission-mode auto` there. A `"defaultMode": "auto"` line that an earlier
+version wrote into your project does nothing, and you can delete it.
+
 - Run the team only on repositories and machines where that is acceptable,
   ideally inside Claude Code's sandbox, a container or a VM without
   personal credentials.

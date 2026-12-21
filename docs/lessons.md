@@ -125,3 +125,13 @@ rule since then: no work on guesses, in any agent. Published guidance agrees:
 
 None of this removes guessing entirely, so web access also has an `ask` rule.
 Pinned by eval `qa-unverified-fact`.
+
+## No permission mode in project settings
+
+`init` wrote `"defaultMode": "auto"` into the project's
+`.claude/settings.json`. Claude Code ignores `auto` there
+([settings reference](https://code.claude.com/docs/en/settings-reference#permissions-defaultmode)),
+so the line did nothing while it looked like the reason sessions ran in auto
+mode: a `claude -p` run in such a project opened in `default`. The template no
+longer has it, and the README says where the mode comes from. Pinned by eval
+`init-node-github`.

@@ -109,7 +109,6 @@ decision is made, in chat or in a task.
 ```json
 {
   "permissions": {
-    "defaultMode": "auto",
     "allow": [
       "Bash(git *)",
       "Bash(python3 *)",
